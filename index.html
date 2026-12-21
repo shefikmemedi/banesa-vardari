@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ndertesa te Vardari - Statistika & Arka e Banesës | Зграда | Apartman</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Smooth scrollbar for filter pills */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <!-- Brand & Live Badge -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-emerald-500/20 border border-emerald-500/40 p-2 rounded-xl">
+                            <i data-lucide="building-2" class="w-6 h-6 text-emerald-400"></i>
+                        </div>
+                        <div>
+                            <h1 id="ui-title" class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Ndertesa te Vardari - Statistika & Arka</h1>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span id="sync-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                                <span id="ui-sync-status" class="text-xs text-slate-300 font-medium">Duke u lidhur...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls: Language Switcher & Admin Mode -->
+                <div class="flex items-center justify-between sm:justify-end gap-2 sm:gap-3">
+                    <!-- Language Toggle -->
+                    <div class="inline-flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                        <button onclick="setLanguage('sq')" data-lang="sq" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all">SQ</button>
+                        <button onclick="setLanguage('mk')" data-lang="mk" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all">MK</button>
+                        <button onclick="setLanguage('tr')" data-lang="tr" class="lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all">TR</button>
+                    </div>
+
+                    <!-- Admin Mode Toggle -->
+                    <button id="admin-toggle-btn" onclick="handleAdminToggle()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700">
+                        <i id="admin-icon" data-lucide="lock" class="w-4 h-4"></i>
+                        <span id="ui-admin-btn">Admin Mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Top Bar: Year Switcher & Admin Banner -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <!-- Year Switcher -->
+            <div class="inline-flex bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200 self-start">
+                <button onclick="switchYear(2026)" id="tab-2026" class="px-5 py-2 rounded-xl text-sm font-bold transition-all bg-slate-900 text-white shadow">
+                    2026
+                </button>
+                <button onclick="switchYear(2027)" id="tab-2027" class="px-5 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                    2027
+                </button>
+            </div>
+
+            <!-- Read-only / Admin Info Pill -->
+            <div id="mode-indicator" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+                <span id="ui-mode-text">Modaliteti i leximit (Vetëm shikim për banorët)</span>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Total Collected -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="ui-kpi-collected" class="text-xs sm:text-sm font-medium text-slate-500">Totali i Paguar</span>
+                    <div class="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div id="kpi-collected" class="text-xl sm:text-2xl font-extrabold text-emerald-600">€0.00</div>
+                <div id="kpi-paid-count" class="text-xs font-semibold text-slate-500 mt-1">0 / 40 banorë</div>
+            </div>
+
+            <!-- Total Unpaid -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="ui-kpi-unpaid" class="text-xs sm:text-sm font-medium text-slate-500">Pa Paguar</span>
+                    <div class="p-2 bg-rose-50 text-rose-600 rounded-xl">
+                        <i data-lucide="alert-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div id="kpi-unpaid" class="text-xl sm:text-2xl font-extrabold text-rose-600">€0.00</div>
+                <div id="kpi-unpaid-count" class="text-xs font-semibold text-slate-500 mt-1">0 / 40 banorë</div>
+            </div>
+
+            <!-- Total Expenses -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="ui-kpi-expenses" class="text-xs sm:text-sm font-medium text-slate-500">Harxhimet</span>
+                    <div class="p-2 bg-amber-50 text-amber-600 rounded-xl">
+                        <i data-lucide="receipt" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div id="kpi-expenses" class="text-xl sm:text-2xl font-extrabold text-amber-600">€0.00</div>
+                <div id="kpi-expenses-count" class="text-xs font-semibold text-slate-500 mt-1">0 artikuj</div>
+            </div>
+
+            <!-- Remaining Cash (Arka) -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-md">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="ui-kpi-arka" class="text-xs sm:text-sm font-medium text-slate-300">Arka (E ngelur)</span>
+                    <div class="p-2 bg-emerald-500/20 text-emerald-400 rounded-xl">
+                        <i data-lucide="piggy-bank" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </div>
+                </div>
+                <div id="kpi-arka" class="text-xl sm:text-2xl font-extrabold text-emerald-400">€0.00</div>
+                <div id="ui-kpi-arka-sub" class="text-xs text-slate-400 mt-1">Pagesat - Harxhimet</div>
+            </div>
+        </section>
+
+        <!-- Collection Progress Bar -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span id="ui-progress-label" class="text-sm font-bold text-slate-700">Progresi i Mbledhjes</span>
+                <span id="progress-percent" class="text-sm font-extrabold text-emerald-600">0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 mt-2">
+                <span id="progress-sub-left">0 €</span>
+                <span id="progress-sub-right">Target: 0 €</span>
+            </div>
+        </section>
+
+        <!-- 2027 Info Banner (Only visible on 2027 tab) -->
+        <div id="banner-2027" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-start gap-3">
+            <i data-lucide="info" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+        <!-- Important Verified Notes (Editable by Admin) -->
+        <section id="notes-section" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-amber-800 font-bold text-sm sm:text-base">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-amber-600"></i>
+                    <span id="ui-notes-title">Shënime të Verifikuara & Borxhe të Arkës (2026)</span>
+                </div>
+                <button onclick="openNotesModal()" class="hidden admin-col inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-200/70 text-amber-900 hover:bg-amber-300/70 transition-colors">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    <span id="ui-edit-notes-btn">Ndrysho</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-amber-900">
+                <div class="bg-white/70 border border-amber-200/80 rounded-xl p-3.5">
+                    <div class="font-bold text-amber-950 mb-1">Venhar Misimi (Kati 5)</div>
+                    <p id="ui-note-venhar" class="leading-relaxed">Ka paguar energjinë elektrike (EVN) për dy muaj: 3,844 DEN (27.01–23.02) + 3,828 DEN (28.05–24.06) = 7,672 DEN. Minus detyrimi 120€ (7,350 DEN) = <strong>5€ kthim mbrapsht</strong>.</p>
+                </div>
+                <div class="bg-white/70 border border-amber-200/80 rounded-xl p-3.5">
+                    <div class="font-bold text-amber-950 mb-1">Ziber Emini (Kati 8)</div>
+                    <p id="ui-note-ziber" class="leading-relaxed">Ka paguar derën e hyrjes 1,400€ (dhënë 600€, <strong>800€ borxh</strong>) dhe 4 fatura EVN 2026 në vlerë <strong>195€ borxh</strong>. Totali borxh ndaj Ziberit: <strong>995€</strong>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Residents Section -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-slate-700"></i>
+                        <h2 id="ui-residents-title" class="text-base sm:text-lg font-bold text-slate-800">Banorët & Pagesat (40)</h2>
+                    </div>
+
+                    <!-- Search Input -->
+                    <div class="relative w-full sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="search-input" type="text" oninput="renderResidents()" placeholder="Kërko banorin..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400">
+                    </div>
+                </div>
+
+                <!-- Status Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="status-filters">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <!-- Floor Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="floor-filters">
+                    <!-- Rendered dynamically -->
+                </div>
+            </div>
+
+            <!-- Residents Table -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
+                            <th class="px-4 py-3 w-12">#</th>
+                            <th id="ui-th-floor" class="px-4 py-3 w-28">Kati</th>
+                            <th id="ui-th-name" class="px-4 py-3">Banori / Banesa</th>
+                            <th id="ui-th-status" class="px-4 py-3 text-center">Statusi</th>
+                            <th id="ui-th-paid" class="px-4 py-3 text-right">Paguar</th>
+                            <th id="ui-th-unpaid" class="px-4 py-3 text-right">Pa paguar</th>
+                            <th id="ui-th-actions" class="px-4 py-3 text-right hidden admin-col">Veprime</th>
+                        </tr>
+                    </thead>
+                    <tbody id="residents-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Expenses Section -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-slate-700"></i>
+                    <h2 id="ui-expenses-title" class="text-base sm:text-lg font-bold text-slate-800">Harxhimet e Ndërtesës</h2>
+                </div>
+                <button onclick="openExpenseModal()" id="add-expense-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span id="ui-add-expense">Shto Harxhim</span>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
+                            <th class="px-4 py-3 w-12">#</th>
+                            <th id="ui-th-desc" class="px-4 py-3">Përshkrimi / Data</th>
+                            <th id="ui-th-amount" class="px-4 py-3 text-right w-36">Shuma</th>
+                            <th class="px-4 py-3 text-right w-24 hidden admin-col"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenses-tbody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                    <tfoot id="expenses-tfoot" class="bg-slate-50 font-bold border-t border-slate-200">
+                        <tr>
+                            <td colspan="2" id="ui-expenses-total-label" class="px-4 py-3 text-right text-slate-700">Totali i Harxhimeve:</td>
+                            <td id="expenses-total-value" class="px-4 py-3 text-right text-rose-600 text-base">€0.00</td>
+                            <td class="hidden admin-col"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+            <div class="font-semibold text-slate-700">Bashkësia e Pronarëve | Заедница на сопственици | Kat Malikleri Kurulu</div>
+            <div id="ui-footer-hint">PIN-i i Adminit (default): <span class="font-mono font-bold text-slate-700">1234</span></div>
+        </div>
+    </footer>
+
+    <!-- Modal: Admin PIN -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="ui-pin-title" class="text-lg font-bold text-slate-800">Hyrja e Adminit</h3>
+                <button onclick="closePinModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="ui-pin-desc" class="text-sm text-slate-600">Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale (default: 1234):</p>
+            <input id="pin-input" type="password" inputmode="numeric" placeholder="••••" class="w-full text-center text-2xl tracking-widest py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <p id="pin-error" class="hidden text-xs font-semibold text-rose-600 text-center">PIN i gabuar!</p>
+            <button onclick="verifyPin()" id="ui-pin-submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all">
+                Konfirmo
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Resident Payment -->
+    <div id="resident-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="ui-edit-res-title" class="text-lg font-bold text-slate-800">Ndrysho Pagesën</h3>
+                <button onclick="closeResidentModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <input type="hidden" id="edit-res-id">
+            <div class="space-y-3">
+                <div>
+                    <label id="ui-label-res-name" class="block text-xs font-semibold text-slate-600 mb-1">Emri i Banorit / Banesa</label>
+                    <input id="edit-res-name" type="text" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label id="ui-label-res-target" class="block text-xs font-semibold text-slate-600 mb-1">Detyrimi (€)</label>
+                        <input id="edit-res-target" type="number" step="0.01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                    <div>
+                        <label id="ui-label-res-paid" class="block text-xs font-semibold text-slate-600 mb-1">Paguar (€)</label>
+                        <input id="edit-res-paid" type="number" step="0.01" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    </div>
+                </div>
+                <!-- Quick action buttons -->
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="quickSetPaid('full')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100">Paguar plotësisht</button>
+                    <button type="button" onclick="quickSetPaid('zero')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Pa paguar (0€)</button>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeResidentModal()" id="ui-cancel-1" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Anulo</button>
+                <button onclick="saveResident()" id="ui-save-1" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">Ruaj</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Expense -->
+    <div id="expense-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="ui-exp-modal-title" class="text-lg font-bold text-slate-800">Shto Harxhim</h3>
+                <button onclick="closeExpenseModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <input type="hidden" id="edit-exp-id">
+            <div class="space-y-3">
+                <div>
+                    <label id="ui-label-exp-desc" class="block text-xs font-semibold text-slate-600 mb-1">Përshkrimi / Data</label>
+                    <input id="edit-exp-desc" type="text" placeholder="p.sh. Pastruesja - Janar" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+                <div>
+                    <label id="ui-label-exp-amount" class="block text-xs font-semibold text-slate-600 mb-1">Shuma (€)</label>
+                    <input id="edit-exp-amount" type="number" step="0.01" placeholder="0.00" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeExpenseModal()" id="ui-cancel-2" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Anulo</button>
+                <button onclick="saveExpense()" id="ui-save-2" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">Ruaj</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Building Notes -->
+    <div id="notes-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="ui-notes-modal-title" class="text-lg font-bold text-slate-800">Ndrysho Shënimet</h3>
+                <button onclick="closeNotesModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Venhar Misimi (Kati 5)</label>
+                    <textarea id="edit-note-venhar" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Ziber Emini (Kati 8)</label>
+                    <textarea id="edit-note-ziber" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeNotesModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200">Anulo</button>
+                <button onclick="saveNotes()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800">Ruaj</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 fade-in">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">U ruajt me sukses!</span>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <!-- Firebase SDK v10.12.2 & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ==========================================
+        // TRANSLATIONS (SQ / MK / TR)
+        // ==========================================
+        const i18n = {
+            sq: {
+                title: "Ndertesa te Vardari - Statistika & Arka",
+                syncConnected: "Në kohë reale (Live)",
+                syncLocal: "Modaliteti lokal",
+                adminBtn: "Modaliteti Admin",
+                adminExit: "Dil nga Admin",
+                modeReadOnly: "Modaliteti i leximit (Vetëm shikim për banorët)",
+                modeAdmin: "Modaliteti Admin Aktiv – Ndryshimet ruhen në kohë reale",
+                kpiCollected: "Totali i Paguar",
+                kpiUnpaid: "Pa Paguar",
+                kpiExpenses: "Harxhimet",
+                kpiArka: "Arka (E ngelur)",
+                kpiArkaSub: "Pagesat - Harxhimet",
+                residentsUnit: "banorë",
+                itemsUnit: "artikuj",
+                progressLabel: "Progresi i Mbledhjes",
+                title2027: "Plani për vitin 2027:",
+                desc2027: "Kati i 1-rë dhe i 2-të paguajnë 100€/vit (pa ashensor dhe fond rezervë ashensori), ndërsa katet 3–8 paguajnë 120€/vit.",
+                notesTitle: "Shënime të Verifikuara & Borxhe të Arkës (2026)",
+                noteVenhar: "Ka paguar energjinë elektrike (EVN) për dy muaj: 3,844 DEN (27.01–23.02) + 3,828 DEN (28.05–24.06) = 7,672 DEN. Minus detyrimi 120€ (7,350 DEN) = <strong>5€ kthim mbrapsht</strong>.",
+                noteZiber: "Ka paguar derën e hyrjes 1,400€ (dhënë 600€, <strong>800€ borxh</strong>) dhe 4 fatura EVN 2026 në vlerë <strong>195€ borxh</strong>. Totali borxh ndaj Ziberit: <strong>995€</strong>.",
+                residentsTitle: "Banorët & Pagesat (40)",
+                searchPlaceholder: "Kërko banorin...",
+                allFloors: "Të gjitha",
+                filterAll: "Të gjithë",
+                filterPaid: "Paguar",
+                filterUnpaid: "Pa paguar",
+                editNotesBtn: "Ndrysho",
+                floorLabel: "Kati",
+                thFloor: "Kati",
+                thName: "Banori / Banesa",
+                thStatus: "Statusi",
+                thPaid: "Paguar",
+                thUnpaid: "Pa paguar",
+                thActions: "Veprime",
+                statusPaid: "Paguar",
+                statusPartial: "Pjesërisht",
+                statusUnpaid: "Pa paguar",
+                expensesTitle: "Harxhimet e Ndërtesës",
+                addExpense: "Shto Harxhim",
+                thDesc: "Përshkrimi / Data",
+                thAmount: "Shuma",
+                expensesTotalLabel: "Totali i Harxhimeve:",
+                emptyExpenses2027: "Nuk ka ende harxhime për vitin 2027.",
+                pinTitle: "Hyrja e Adminit",
+                pinDesc: "Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale (default: 1234):",
+                pinError: "PIN i gabuar!",
+                confirm: "Konfirmo",
+                editResTitle: "Ndrysho Pagesën",
+                labelResName: "Emri i Banorit / Banesa",
+                labelResTarget: "Detyrimi (€)",
+                labelResPaid: "Paguar (€)",
+                expModalTitle: "Shto / Ndrysho Harxhim",
+                labelExpDesc: "Përshkrimi / Data",
+                labelExpAmount: "Shuma (€)",
+                cancel: "Anulo",
+                save: "Ruaj",
+                savedToast: "U ruajt në kohë reale!",
+                deletedToast: "U fshi me sukses!"
+            },
+            mk: {
+                title: "Ndertesa te Vardari - Статистика и Каса",
+                syncConnected: "Во живо (Live)",
+                syncLocal: "Локален режим",
+                adminBtn: "Админ режим",
+                adminExit: "Излези од Админ",
+                modeReadOnly: "Режим за читање (Само преглед за станарите)",
+                modeAdmin: "Админ режим активен – Промените се зачувуваат во живо",
+                kpiCollected: "Вкупно платено",
+                kpiUnpaid: "Неплатено",
+                kpiExpenses: "Трошоци",
+                kpiArka: "Каса (Остаток)",
+                kpiArkaSub: "Уплати - Трошоци",
+                residentsUnit: "станари",
+                itemsUnit: "ставки",
+                progressLabel: "Напредок на наплата",
+                title2027: "План за 2027 година:",
+                desc2027: "1-ви и 2-ри кат плаќаат 100€/год (без лифт и резервен фонд за лифт), а катовите 3–8 плаќаат 120€/год.",
+                notesTitle: "Потврдени забелешки и долгови на касата (2026)",
+                noteVenhar: "Платил струја (ЕВН) за два месеци: 3.844 ДЕН (27.01–23.02) + 3.828 ДЕН (28.05–24.06) = 7.672 ДЕН. Минус обврска 120€ (7.350 ДЕН) = <strong>5€ за враќање</strong>.",
+                noteZiber: "Ја платил влезната врата 1.400€ (дадени 600€, <strong>800€ долг</strong>) и 4 сметки ЕВН 2026 во износ од <strong>195€ долг</strong>. Вкупен долг кон Зибер: <strong>995€</strong>.",
+                residentsTitle: "Станари и Уплати (40)",
+                searchPlaceholder: "Пребарај станар...",
+                allFloors: "Сите",
+                filterAll: "Сите",
+                filterPaid: "Платено",
+                filterUnpaid: "Неплатено",
+                editNotesBtn: "Уреди",
+                floorLabel: "Кат",
+                thFloor: "Кат",
+                thName: "Станар / Стан",
+                thStatus: "Статус",
+                thPaid: "Платено",
+                thUnpaid: "Неплатено",
+                thActions: "Акции",
+                statusPaid: "Платено",
+                statusPartial: "Делумно",
+                statusUnpaid: "Неплатено",
+                expensesTitle: "Трошоци на зградата",
+                addExpense: "Додај трошок",
+                thDesc: "Опис / Датум",
+                thAmount: "Износ",
+                expensesTotalLabel: "Вкупни трошоци:",
+                emptyExpenses2027: "Сè уште нема трошоци за 2027 година.",
+                pinTitle: "Админ најава",
+                pinDesc: "Внесете ПИН за уредување во живо (default: 1234):",
+                pinError: "Погрешен ПИН!",
+                confirm: "Потврди",
+                editResTitle: "Уреди уплата",
+                labelResName: "Име на станар / Стан",
+                labelResTarget: "Обврска (€)",
+                labelResPaid: "Платено (€)",
+                expModalTitle: "Додај / Уреди трошок",
+                labelExpDesc: "Опис / Датум",
+                labelExpAmount: "Износ (€)",
+                cancel: "Откажи",
+                save: "Зачувај",
+                savedToast: "Зачувано во живо!",
+                deletedToast: "Успешно избришано!"
+            },
+            tr: {
+                title: "Ndertesa te Vardari - İstatistik & Kasa",
+                syncConnected: "Gerçek zamanlı (Live)",
+                syncLocal: "Yerel mod",
+                adminBtn: "Yönetici Modu",
+                adminExit: "Yöneticiden Çık",
+                modeReadOnly: "Salt okunur mod (Sakinler için sadece görüntüleme)",
+                modeAdmin: "Yönetici Modu Aktif – Değişiklikler anında kaydedilir",
+                kpiCollected: "Toplam Ödenen",
+                kpiUnpaid: "Ödenmeyen",
+                kpiExpenses: "Giderler",
+                kpiArka: "Kasa (Kalan)",
+                kpiArkaSub: "Ödemeler - Giderler",
+                residentsUnit: "sakin",
+                itemsUnit: "kalem",
+                progressLabel: "Tahsilat İlerlemesi",
+                title2027: "2027 Yılı Planı:",
+                desc2027: "1. ve 2. katlar yılda 100€ (asansör ve asansör rezerv fonu hariç), 3–8. katlar ise yılda 120€ öder.",
+                notesTitle: "Doğrulanmış Notlar & Kasa Borçları (2026)",
+                noteVenhar: "İki aylık elektrik (EVN) ödedi: 3.844 DEN (27.01–23.02) + 3.828 DEN (28.05–24.06) = 7.672 DEN. 120€ aidat (7.350 DEN) düşülünce = <strong>5€ iade</strong>.",
+                noteZiber: "Giriş kapısını 1.400€ ödedi (600€ verildi, <strong>800€ borç</strong>) ve 4 EVN faturası <strong>195€ borç</strong>. Ziber'e toplam borç: <strong>995€</strong>.",
+                residentsTitle: "Daire Sakinleri & Ödemeler (40)",
+                searchPlaceholder: "Sakin ara...",
+                allFloors: "Tümü",
+                filterAll: "Tümü",
+                filterPaid: "Ödendi",
+                filterUnpaid: "Ödenmedi",
+                editNotesBtn: "Düzenle",
+                floorLabel: "Kat",
+                thFloor: "Kat",
+                thName: "Sakin / Daire",
+                thStatus: "Durum",
+                thPaid: "Ödenen",
+                thUnpaid: "Ödenmeyen",
+                thActions: "İşlem",
+                statusPaid: "Ödendi",
+                statusPartial: "Kısmi",
+                statusUnpaid: "Ödenmedi",
+                expensesTitle: "Apartman Giderleri",
+                addExpense: "Gider Ekle",
+                thDesc: "Açıklama / Tarih",
+                thAmount: "Tutar",
+                expensesTotalLabel: "Toplam Gider:",
+                emptyExpenses2027: "2027 yılı için henüz gider girilmedi.",
+                pinTitle: "Yönetici Girişi",
+                pinDesc: "Gerçek zamanlı düzenleme için PIN girin (varsayılan: 1234):",
+                pinError: "Hatalı PIN!",
+                confirm: "Onayla",
+                editResTitle: "Ödeme Düzenle",
+                labelResName: "Sakin Adı / Daire",
+                labelResTarget: "Aidat (€)",
+                labelResPaid: "Ödenen (€)",
+                expModalTitle: "Gider Ekle / Düzenle",
+                labelExpDesc: "Açıklama / Tarih",
+                labelExpAmount: "Tutar (€)",
+                cancel: "İptal",
+                save: "Kaydet",
+                savedToast: "Gerçek zamanlı kaydedildi!",
+                deletedToast: "Başarıyla silindi!"
+            }
+        };
+
+        // ==========================================
+        // DEFAULT DATA (2026 & 2027)
+        // ==========================================
+        const defaultResidents2026 = [
+            { id: 1, floor: 1, name: "1. Banesa 1", target: 120, paid: 0 },
+            { id: 2, floor: 1, name: "2. Banesa 2", target: 120, paid: 0 },
+            { id: 3, floor: 1, name: "3. Banesa 3", target: 120, paid: 0 },
+            { id: 4, floor: 1, name: "4. Burak Uygunoğlu (4A) - Gusht, Shtator, Tetor", target: 120, paid: 30 },
+            { id: 5, floor: 1, name: "5. Banesa 5", target: 120, paid: 0 },
+            { id: 6, floor: 2, name: "6. Hamit Idrizi", target: 120, paid: 0 },
+            { id: 7, floor: 2, name: "7. Maqedonas", target: 120, paid: 0 },
+            { id: 8, floor: 2, name: "8. Furra", target: 120, paid: 0 },
+            { id: 9, floor: 2, name: "9. Furra", target: 120, paid: 0 },
+            { id: 10, floor: 2, name: "10. Dy djem të ri", target: 120, paid: 0 },
+            { id: 11, floor: 3, name: "11. Fadil Musliji", target: 120, paid: 120 },
+            { id: 12, floor: 3, name: "12. Omer Suajipi", target: 120, paid: 120 },
+            { id: 13, floor: 3, name: "13. Banesa 13 - Pamja ka Vardari - Qosh", target: 120, paid: 120 },
+            { id: 14, floor: 3, name: "14. Shefki Miftari", target: 120, paid: 120 },
+            { id: 15, floor: 3, name: "15. Visar Beshiri", target: 120, paid: 120 },
+            { id: 16, floor: 4, name: "16. Vesel Memedi", target: 120, paid: 120 },
+            { id: 17, floor: 4, name: "17. Zvicër - Banesa 17", target: 120, paid: 0 },
+            { id: 18, floor: 4, name: "18. Besim Miftari", target: 120, paid: 120 },
+            { id: 19, floor: 4, name: "19. Studentë të Turqisë - Pamja mbas - Qosh", target: 120, paid: 120 },
+            { id: 20, floor: 4, name: "20. Durim Begzati", target: 120, paid: 120 },
+            { id: 21, floor: 5, name: "21. Senxhan (Denis) Volkoviç - 1", target: 120, paid: 120 },
+            { id: 22, floor: 5, name: "22. Studentë të Turqisë - Pamja ka Vardari", target: 120, paid: 0 },
+            { id: 23, floor: 5, name: "23. Senxhan Volkoviç - 2", target: 120, paid: 0 },
+            { id: 24, floor: 5, name: "24. Amir Mehmedi", target: 120, paid: 0 },
+            { id: 25, floor: 5, name: "25. Venhar Misimi", target: 120, paid: 120 },
+            { id: 26, floor: 6, name: "26. Dursum Degermenci", target: 120, paid: 120 },
+            { id: 27, floor: 6, name: "27. Xheladin Zuberi", target: 120, paid: 120 },
+            { id: 28, floor: 6, name: "28. Zuhal Tusha", target: 120, paid: 120 },
+            { id: 29, floor: 6, name: "29. Banesa 39 - Pamja mbas - Qosh", target: 120, paid: 0 },
+            { id: 30, floor: 6, name: "30. Nazmija Muratoski", target: 120, paid: 120 },
+            { id: 31, floor: 7, name: "31. Lirim Bekteshi", target: 120, paid: 120 },
+            { id: 32, floor: 7, name: "32. Banesa 32 - Pamja ka Vardari", target: 120, paid: 0 },
+            { id: 33, floor: 7, name: "33. Senxhan Volkoviç - 3", target: 120, paid: 0 },
+            { id: 34, floor: 7, name: "34. Hajdar Cifci", target: 120, paid: 120 },
+            { id: 35, floor: 7, name: "35. Azem Arifi", target: 120, paid: 120 },
+            { id: 36, floor: 8, name: "36. Zimber Emini", target: 120, paid: 120 },
+            { id: 37, floor: 8, name: "37. Mirhije Emini", target: 120, paid: 120 },
+            { id: 38, floor: 8, name: "38. Erkyl Mehmedi", target: 120, paid: 120 },
+            { id: 39, floor: 8, name: "39. Muarem Selmani", target: 120, paid: 120 },
+            { id: 40, floor: 8, name: "40. Atmir Rushiti", target: 120, paid: 120 }
+        ];
+
+        const defaultExpenses2026 = [
+            { id: "e1", desc: "Rregullimi i Çipit dhe ziles - 25.08.2026", amount: 80.00 },
+            { id: "e2", desc: "Dera e hyrjes - 03.08.2026 (Paguar nga Ziber Emini, total 1400€, dhënë 600€, 800€ borxh ndaj Ziberit)", amount: 600.00 },
+            { id: "e3", desc: "Materialet e nevojshme për pastrimin e Banesës", amount: 51.47 },
+            { id: "e4", desc: "Tepikat para derës së hyrjes - 27.10.2026", amount: 7.79 },
+            { id: "e5", desc: "Materiale për pastrim - 17.10.2026", amount: 27.70 },
+            { id: "e6", desc: "Banorët që kanë paguar në denarë, kanë dhënë më pak!", amount: 3.83 },
+            { id: "e7", desc: "Banorit Venhar Misimi i kthehen mbrapshtë 5€", amount: 5.00 },
+            { id: "e8", desc: "EVN - 27.01.2026 - 23.02.2026 | 28.05.2026 - 24.06.2026", amount: 125.00 },
+            { id: "e9", desc: "EVN - 25.06.2026 - 30.07.2026", amount: 84.72 },
+            { id: "e10", desc: "EVN - 31.07.2026 - 27.08.2026", amount: 65.26 },
+            { id: "e11", desc: "Printimi i fletave për vërejtjen para përmbarimit dërguar banorëve - 100Den", amount: 1.62 },
+            { id: "e12", desc: "EVN - 28.08.2026 - 29.09.2026", amount: 65.82 },
+            { id: "e13", desc: "EVN - 30.09.2026 - 29.10.2026", amount: 59.41 },
+            { id: "e14", desc: "Kapëse fletësh - Kapja e fletëve të EVN-së, dokumenteve tjera - 04.11.2026", amount: 7.83 },
+            { id: "e15", desc: "Pastruesja - Tetor (4 x 25€)", amount: 100.00 }
+        ];
+
+        const defaultResidents2027 = defaultResidents2026.map(r => ({
+            id: r.id,
+            floor: r.floor,
+            name: r.name,
+            target: r.floor <= 2 ? 100 : 120,
+            paid: 0
+        }));
+
+        // ==========================================
+        // APP STATE
+        // ==========================================
+        let appState = {
+            lang: 'sq',
+            year: 2026,
+            floorFilter: 'all',
+            statusFilter: 'all',
+            isAdmin: false,
+            data: {
+                2026: {
+                    residents: JSON.parse(JSON.stringify(defaultResidents2026)),
+                    expenses: JSON.parse(JSON.stringify(defaultExpenses2026)),
+                    notes: {
+                        venhar: i18n.sq.noteVenhar,
+                        ziber: i18n.sq.noteZiber
+                    }
+                },
+                2027: {
+                    residents: JSON.parse(JSON.stringify(defaultResidents2027)),
+                    expenses: [],
+                    notes: { venhar: '', ziber: '' }
+                }
+            }
+        };
+
+        const ADMIN_PIN = "1234";
+        let db = null;
+
+        // EXACT Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBJLN4XUWqrCvuCEOfhfLHYM2lM3aNGwog",
+            authDomain: "ndertesa-te-vardari.firebaseapp.com",
+            projectId: "ndertesa-te-vardari",
+            storageBucket: "ndertesa-te-vardari.firebasestorage.app",
+            messagingSenderId: "16770137486",
+            appId: "1:16770137486:web:75e64f2d72552c102eb8df",
+            measurementId: "G-JMZDZ7X7SJ"
+        };
+
+        // ==========================================
+        // FIREBASE INITIALIZATION
+        // ==========================================
+        async function initFirebase() {
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                updateSyncUI(true);
+
+                // Listen to real-time updates for year_2026 and year_2027 in 'banesa_data'
+                [2026, 2027].forEach(yr => {
+                    const docRef = doc(db, 'banesa_data', `year_${yr}`);
+                    onSnapshot(docRef, (snapshot) => {
+                        if (snapshot.exists()) {
+                            const remote = snapshot.data();
+                            if (remote.residents && remote.expenses) {
+                                appState.data[yr] = remote;
+                                renderAll();
+                            }
+                        } else {
+                            // Seed initial data automatically if document does not exist
+                            setDoc(docRef, appState.data[yr]).catch(err => console.error("Seed error:", err));
+                        }
+                    }, (error) => {
+                        console.error("Firestore onSnapshot error:", error);
+                        updateSyncUI(false);
+                    });
+                });
+            } catch (e) {
+                console.warn("Running in local mode:", e);
+                updateSyncUI(false);
+            }
+        }
+
+        async function persistCurrentYear() {
+            if (!db) return;
+            try {
+                const docRef = doc(db, 'banesa_data', `year_${appState.year}`);
+                await setDoc(docRef, appState.data[appState.year]);
+            } catch (err) {
+                console.error("Error saving to Firestore:", err);
+            }
+        }
+
+        async function persistCurrentYear() {
+            if (!db || !currentUser) return;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'banesa_years', String(appState.year));
+                await setDoc(docRef, appState.data[appState.year]);
+            } catch (err) {
+                console.error("Error saving:", err);
+            }
+        }
+
+        function updateSyncUI(connected) {
+            const dot = document.getElementById('sync-dot');
+            const status = document.getElementById('ui-sync-status');
+            const t = i18n[appState.lang];
+            if (connected) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-400";
+                status.textContent = t.syncConnected;
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                status.textContent = t.syncLocal;
+            }
+        }
+
+        // ==========================================
+        // RENDER FUNCTIONS
+        // ==========================================
+        function formatEuro(num) {
+            return '€' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        window.renderAll = function () {
+            const t = i18n[appState.lang];
+            const yrData = appState.data[appState.year];
+
+            // Update static texts
+            document.getElementById('ui-title').textContent = t.title;
+            document.getElementById('ui-kpi-collected').textContent = t.kpiCollected;
+            document.getElementById('ui-kpi-unpaid').textContent = t.kpiUnpaid;
+            document.getElementById('ui-kpi-expenses').textContent = t.kpiExpenses;
+            document.getElementById('ui-kpi-arka').textContent = t.kpiArka;
+            document.getElementById('ui-kpi-arka-sub').textContent = t.kpiArkaSub;
+            document.getElementById('ui-progress-label').textContent = t.progressLabel;
+            document.getElementById('ui-2027-title').textContent = t.title2027;
+            document.getElementById('ui-2027-desc').textContent = t.desc2027;
+            document.getElementById('ui-notes-title').textContent = t.notesTitle;
+            const customNotes = yrData.notes;
+            document.getElementById('ui-note-venhar').innerHTML = (customNotes && customNotes.venhar) ? customNotes.venhar : t.noteVenhar;
+            document.getElementById('ui-note-ziber').innerHTML = (customNotes && customNotes.ziber) ? customNotes.ziber : t.noteZiber;
+            document.getElementById('ui-edit-notes-btn').textContent = t.editNotesBtn;
+            document.getElementById('ui-residents-title').textContent = t.residentsTitle;
+            document.getElementById('search-input').placeholder = t.searchPlaceholder;
+            document.getElementById('ui-th-floor').textContent = t.thFloor;
+            document.getElementById('ui-th-name').textContent = t.thName;
+            document.getElementById('ui-th-status').textContent = t.thStatus;
+            document.getElementById('ui-th-paid').textContent = t.thPaid;
+            document.getElementById('ui-th-unpaid').textContent = t.thUnpaid;
+            document.getElementById('ui-th-actions').textContent = t.thActions;
+            document.getElementById('ui-expenses-title').textContent = t.expensesTitle;
+            document.getElementById('ui-add-expense').textContent = t.addExpense;
+            document.getElementById('ui-th-desc').textContent = t.thDesc;
+            document.getElementById('ui-th-amount').textContent = t.thAmount;
+            document.getElementById('ui-expenses-total-label').textContent = t.expensesTotalLabel;
+
+            // Modal texts
+            document.getElementById('ui-pin-title').textContent = t.pinTitle;
+            document.getElementById('ui-pin-desc').textContent = t.pinDesc;
+            document.getElementById('ui-pin-submit').textContent = t.confirm;
+            document.getElementById('ui-edit-res-title').textContent = t.editResTitle;
+            document.getElementById('ui-label-res-name').textContent = t.labelResName;
+            document.getElementById('ui-label-res-target').textContent = t.labelResTarget;
+            document.getElementById('ui-label-res-paid').textContent = t.labelResPaid;
+            document.getElementById('ui-exp-modal-title').textContent = t.expModalTitle;
+            document.getElementById('ui-label-exp-desc').textContent = t.labelExpDesc;
+            document.getElementById('ui-label-exp-amount').textContent = t.labelExpAmount;
+            document.getElementById('ui-cancel-1').textContent = t.cancel;
+            document.getElementById('ui-save-1').textContent = t.save;
+            document.getElementById('ui-cancel-2').textContent = t.cancel;
+            document.getElementById('ui-save-2').textContent = t.save;
+
+            // Language buttons active state
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                if (btn.dataset.lang === appState.lang) {
+                    btn.className = "lang-btn px-2.5 py-1 text-xs font-bold rounded-lg transition-all bg-emerald-500 text-white shadow";
+                } else {
+                    btn.className = "lang-btn px-2.5 py-1 text-xs font-semibold rounded-lg transition-all text-slate-300 hover:text-white";
+                }
+            });
+
+            // Admin Mode UI
+            const adminBtn = document.getElementById('admin-toggle-btn');
+            const adminIcon = document.getElementById('admin-icon');
+            const modeIndicator = document.getElementById('mode-indicator');
+            const addExpBtn = document.getElementById('add-expense-btn');
+            if (appState.isAdmin) {
+                adminBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-all bg-emerald-500 border-emerald-400 text-white shadow";
+                document.getElementById('ui-admin-btn').textContent = t.adminExit;
+                adminIcon.setAttribute('data-lucide', 'unlock');
+                modeIndicator.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+                document.getElementById('ui-mode-text').textContent = t.modeAdmin;
+                addExpBtn.classList.remove('hidden');
+                document.querySelectorAll('.admin-col').forEach(el => el.classList.remove('hidden'));
+            } else {
+                adminBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-slate-800 border-slate-600 text-slate-200 hover:bg-slate-700";
+                document.getElementById('ui-admin-btn').textContent = t.adminBtn;
+                adminIcon.setAttribute('data-lucide', 'lock');
+                modeIndicator.className = "inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200";
+                document.getElementById('ui-mode-text').textContent = t.modeReadOnly;
+                addExpBtn.classList.add('hidden');
+                document.querySelectorAll('.admin-col').forEach(el => el.classList.add('hidden'));
+            }
+
+            // Year tabs
+            document.getElementById('tab-2026').className = appState.year === 2026
+                ? "px-5 py-2 rounded-xl text-sm font-bold transition-all bg-slate-900 text-white shadow"
+                : "px-5 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+            document.getElementById('tab-2027').className = appState.year === 2027
+                ? "px-5 py-2 rounded-xl text-sm font-bold transition-all bg-slate-900 text-white shadow"
+                : "px-5 py-2 rounded-xl text-sm font-bold transition-all text-slate-600 hover:text-slate-900";
+
+            document.getElementById('banner-2027').classList.toggle('hidden', appState.year !== 2027);
+            document.getElementById('notes-section').classList.toggle('hidden', appState.year !== 2026);
+
+            // Calculate KPIs
+            let totalCollected = 0;
+            let totalTarget = 0;
+            let paidCount = 0;
+            yrData.residents.forEach(r => {
+                totalCollected += Number(r.paid || 0);
+                totalTarget += Number(r.target || 0);
+                if (Number(r.paid || 0) >= Number(r.target || 0)) paidCount++;
+            });
+            const totalUnpaid = Math.max(0, totalTarget - totalCollected);
+            const unpaidCount = yrData.residents.length - paidCount;
+            const totalExpenses = yrData.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+            const arka = totalCollected - totalExpenses;
+            const progressPct = totalTarget > 0 ? Math.min(100, Math.round((totalCollected / totalTarget) * 100)) : 0;
+
+            document.getElementById('kpi-collected').textContent = formatEuro(totalCollected);
+            document.getElementById('kpi-paid-count').textContent = `${paidCount} / ${yrData.residents.length} ${t.residentsUnit}`;
+            document.getElementById('kpi-unpaid').textContent = formatEuro(totalUnpaid);
+            document.getElementById('kpi-unpaid-count').textContent = `${unpaidCount} / ${yrData.residents.length} ${t.residentsUnit}`;
+            document.getElementById('kpi-expenses').textContent = formatEuro(totalExpenses);
+            document.getElementById('kpi-expenses-count').textContent = `${yrData.expenses.length} ${t.itemsUnit}`;
+            document.getElementById('kpi-arka').textContent = formatEuro(arka);
+
+            document.getElementById('progress-percent').textContent = `${progressPct}%`;
+            document.getElementById('progress-bar').style.width = `${progressPct}%`;
+            document.getElementById('progress-sub-left').textContent = formatEuro(totalCollected);
+            document.getElementById('progress-sub-right').textContent = `Target: ${formatEuro(totalTarget)}`;
+
+            renderStatusFilters();
+            renderFloorFilters();
+            renderResidents();
+            renderExpenses();
+            lucide.createIcons();
+        };
+
+        function renderStatusFilters() {
+            const t = i18n[appState.lang];
+            const container = document.getElementById('status-filters');
+            const items = [
+                { key: 'all', label: t.filterAll },
+                { key: 'paid', label: t.filterPaid },
+                { key: 'unpaid', label: t.filterUnpaid }
+            ];
+            container.innerHTML = items.map(item => {
+                const active = appState.statusFilter === item.key;
+                return `<button onclick="setStatusFilter('${item.key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">${item.label}</button>`;
+            }).join('');
+        }
+
+        function renderFloorFilters() {
+            const t = i18n[appState.lang];
+            const container = document.getElementById('floor-filters');
+            const floors = ['all', 1, 2, 3, 4, 5, 6, 7, 8];
+            container.innerHTML = floors.map(f => {
+                const active = appState.floorFilter === f;
+                const label = f === 'all' ? t.allFloors : `${t.floorLabel} ${f}`;
+                return `<button onclick="setFloorFilter('${f}')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${label}</button>`;
+            }).join('');
+        }
+
+        window.renderResidents = function () {
+            const t = i18n[appState.lang];
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const list = appState.data[appState.year].residents.filter(r => {
+                const matchFloor = appState.floorFilter === 'all' || String(r.floor) === String(appState.floorFilter);
+                const matchSearch = r.name.toLowerCase().includes(query);
+                const isFullyPaid = Number(r.paid || 0) >= Number(r.target || 0);
+                const matchStatus = appState.statusFilter === 'all'
+                    || (appState.statusFilter === 'paid' && isFullyPaid)
+                    || (appState.statusFilter === 'unpaid' && !isFullyPaid);
+                return matchFloor && matchSearch && matchStatus;
+            });
+
+            const tbody = document.getElementById('residents-tbody');
+            tbody.innerHTML = list.map(r => {
+                const paid = Number(r.paid || 0);
+                const target = Number(r.target || 0);
+                const unpaid = Math.max(0, target - paid);
+
+                let statusBadge = '';
+                if (paid >= target) {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${t.statusPaid}</span>`;
+                } else if (paid > 0) {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">${t.statusPartial}</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">${t.statusUnpaid}</span>`;
+                }
+
+                const floorColors = [
+                    '', 'bg-rose-50 text-rose-700', 'bg-amber-50 text-amber-700', 'bg-emerald-50 text-emerald-700',
+                    'bg-sky-50 text-sky-700', 'bg-indigo-50 text-indigo-700', 'bg-purple-50 text-purple-700',
+                    'bg-pink-50 text-pink-700', 'bg-slate-100 text-slate-700'
+                ];
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-4 py-3 text-xs font-mono text-slate-400">${r.id}</td>
+                        <td class="px-4 py-3">
+                            <span class="inline-flex px-2 py-0.5 rounded-lg text-xs font-semibold ${floorColors[r.floor] || 'bg-slate-100'}">${t.floorLabel} ${r.floor}</span>
+                        </td>
+                        <td class="px-4 py-3 font-medium text-slate-800">${r.name}</td>
+                        <td class="px-4 py-3 text-center">${statusBadge}</td>
+                        <td class="px-4 py-3 text-right font-bold text-emerald-600">${formatEuro(paid)}</td>
+                        <td class="px-4 py-3 text-right font-bold ${unpaid > 0 ? 'text-rose-600' : 'text-slate-300'}">${formatEuro(unpaid)}</td>
+                        <td class="px-4 py-3 text-right ${appState.isAdmin ? '' : 'hidden'} admin-col">
+                            <button onclick="openResidentModal(${r.id})" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white transition-colors" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        };
+
+        function renderExpenses() {
+            const t = i18n[appState.lang];
+            const expenses = appState.data[appState.year].expenses;
+            const tbody = document.getElementById('expenses-tbody');
+            const total = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+            if (expenses.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="px-4 py-10 text-center text-slate-400 text-sm">
+                            <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                            <div>${t.emptyExpenses2027}</div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = expenses.map((e, idx) => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-4 py-3 text-xs font-mono text-slate-400">${idx + 1}</td>
+                        <td class="px-4 py-3 text-slate-800 font-medium">${e.desc}</td>
+                        <td class="px-4 py-3 text-right font-bold ${Number(e.amount) > 0 ? 'text-slate-800' : 'text-slate-400'}">${formatEuro(e.amount)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap ${appState.isAdmin ? '' : 'hidden'} admin-col">
+                            <button onclick="openExpenseModal('${e.id}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white transition-colors mr-1">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteExpense('${e.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            document.getElementById('expenses-total-value').textContent = formatEuro(total);
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // INTERACTION HANDLERS
+        // ==========================================
+        window.setLanguage = function (lang) {
+            appState.lang = lang;
+            renderAll();
+        };
+
+        window.switchYear = function (yr) {
+            appState.year = yr;
+            appState.floorFilter = 'all';
+            renderAll();
+        };
+
+        window.setFloorFilter = function (f) {
+            appState.floorFilter = f === 'all' ? 'all' : Number(f);
+            renderFloorFilters();
+            renderResidents();
+        };
+
+        window.setStatusFilter = function (s) {
+            appState.statusFilter = s;
+            renderStatusFilters();
+            renderResidents();
+        };
+
+        // Notes Edit Modal
+        window.openNotesModal = function () {
+            const yrData = appState.data[appState.year];
+            const t = i18n[appState.lang];
+            document.getElementById('edit-note-venhar').value = (yrData.notes && yrData.notes.venhar) ? yrData.notes.venhar : t.noteVenhar;
+            document.getElementById('edit-note-ziber').value = (yrData.notes && yrData.notes.ziber) ? yrData.notes.ziber : t.noteZiber;
+            document.getElementById('notes-modal').classList.remove('hidden');
+        };
+
+        window.closeNotesModal = function () {
+            document.getElementById('notes-modal').classList.add('hidden');
+        };
+
+        window.saveNotes = async function () {
+            if (!appState.data[appState.year].notes) {
+                appState.data[appState.year].notes = {};
+            }
+            appState.data[appState.year].notes.venhar = document.getElementById('edit-note-venhar').value.trim();
+            appState.data[appState.year].notes.ziber = document.getElementById('edit-note-ziber').value.trim();
+            closeNotesModal();
+            renderAll();
+            await persistCurrentYear();
+            showToast(i18n[appState.lang].savedToast);
+        };
+
+        window.handleAdminToggle = function () {
+            if (appState.isAdmin) {
+                appState.isAdmin = false;
+                renderAll();
+            } else {
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                document.getElementById('pin-modal').classList.remove('hidden');
+            }
+        };
+
+        window.closePinModal = function () {
+            document.getElementById('pin-modal').classList.add('hidden');
+        };
+
+        window.verifyPin = function () {
+            const val = document.getElementById('pin-input').value.trim();
+            if (val === ADMIN_PIN) {
+                appState.isAdmin = true;
+                closePinModal();
+                renderAll();
+            } else {
+                document.getElementById('pin-error').textContent = i18n[appState.lang].pinError;
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        };
+
+        // Resident Edit Modal
+        window.openResidentModal = function (id) {
+            const res = appState.data[appState.year].residents.find(r => r.id === id);
+            if (!res) return;
+            document.getElementById('edit-res-id').value = res.id;
+            document.getElementById('edit-res-name').value = res.name;
+            document.getElementById('edit-res-target').value = res.target;
+            document.getElementById('edit-res-paid').value = res.paid;
+            document.getElementById('resident-modal').classList.remove('hidden');
+        };
+
+        window.closeResidentModal = function () {
+            document.getElementById('resident-modal').classList.add('hidden');
+        };
+
+        window.quickSetPaid = function (mode) {
+            const target = Number(document.getElementById('edit-res-target').value || 0);
+            document.getElementById('edit-res-paid').value = mode === 'full' ? target : 0;
+        };
+
+        window.saveResident = async function () {
+            const id = Number(document.getElementById('edit-res-id').value);
+            const res = appState.data[appState.year].residents.find(r => r.id === id);
+            if (!res) return;
+            res.name = document.getElementById('edit-res-name').value.trim() || res.name;
+            res.target = Number(document.getElementById('edit-res-target').value || 0);
+            res.paid = Number(document.getElementById('edit-res-paid').value || 0);
+            closeResidentModal();
+            renderAll();
+            await persistCurrentYear();
+            showToast(i18n[appState.lang].savedToast);
+        };
+
+        // Expense Modal
+        window.openExpenseModal = function (id = null) {
+            if (id) {
+                const exp = appState.data[appState.year].expenses.find(e => e.id === id);
+                if (!exp) return;
+                document.getElementById('edit-exp-id').value = exp.id;
+                document.getElementById('edit-exp-desc').value = exp.desc;
+                document.getElementById('edit-exp-amount').value = exp.amount;
+            } else {
+                document.getElementById('edit-exp-id').value = '';
+                document.getElementById('edit-exp-desc').value = '';
+                document.getElementById('edit-exp-amount').value = '';
+            }
+            document.getElementById('expense-modal').classList.remove('hidden');
+        };
+
+        window.closeExpenseModal = function () {
+            document.getElementById('expense-modal').classList.add('hidden');
+        };
+
+        window.saveExpense = async function () {
+            const id = document.getElementById('edit-exp-id').value;
+            const desc = document.getElementById('edit-exp-desc').value.trim();
+            const amount = Number(document.getElementById('edit-exp-amount').value || 0);
+            if (!desc) return;
+
+            if (id) {
+                const exp = appState.data[appState.year].expenses.find(e => e.id === id);
+                if (exp) {
+                    exp.desc = desc;
+                    exp.amount = amount;
+                }
+            } else {
+                appState.data[appState.year].expenses.push({
+                    id: 'e' + Date.now(),
+                    desc,
+                    amount
+                });
+            }
+            closeExpenseModal();
+            renderAll();
+            await persistCurrentYear();
+            showToast(i18n[appState.lang].savedToast);
+        };
+
+        window.deleteExpense = async function (id) {
+            appState.data[appState.year].expenses = appState.data[appState.year].expenses.filter(e => e.id !== id);
+            renderAll();
+            await persistCurrentYear();
+            showToast(i18n[appState.lang].deletedToast);
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+
+        // Start App
+        window.onload = () => {
+            renderAll();
+            initFirebase();
+        };
+    </script>
+</body>
+</html>
