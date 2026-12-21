@@ -137,12 +137,12 @@
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm text-amber-900">
                 <div class="bg-white/70 border border-amber-200/80 rounded-xl p-3.5">
-                    <div class="font-bold text-amber-950 mb-1">Venhar Misimi (Kati 5)</div>
-                    <p id="ui-note-venhar" class="leading-relaxed">Ka paguar energjinë elektrike (EVN) për dy muaj: 3,844 DEN (27.01–23.02) + 3,828 DEN (28.05–24.06) = 7,672 DEN. Minus detyrimi 120€ (7,350 DEN) = <strong>5€ kthim mbrapsht</strong>.</p>
+                    <div id="ui-note-venhar-title" class="font-bold text-amber-950 mb-1">Venhar Misimi (Kati 5)</div>
+                    <p id="ui-note-venhar" class="leading-relaxed"></p>
                 </div>
                 <div class="bg-white/70 border border-amber-200/80 rounded-xl p-3.5">
-                    <div class="font-bold text-amber-950 mb-1">Ziber Emini (Kati 8)</div>
-                    <p id="ui-note-ziber" class="leading-relaxed">Ka paguar derën e hyrjes 1,400€ (dhënë 600€, <strong>800€ borxh</strong>) dhe 4 fatura EVN 2026 në vlerë <strong>195€ borxh</strong>. Totali borxh ndaj Ziberit: <strong>995€</strong>.</p>
+                    <div id="ui-note-ziber-title" class="font-bold text-amber-950 mb-1">Ziber Emini (Kati 8)</div>
+                    <p id="ui-note-ziber" class="leading-relaxed"></p>
                 </div>
             </div>
         </section>
@@ -181,32 +181,38 @@
             </div>
         </section>
 
-        <!-- Expenses Section -->
+        <!-- Expenses Section (Categorized & Grouped) -->
         <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-slate-700"></i>
-                    <h2 id="ui-expenses-title" class="text-base sm:text-lg font-bold text-slate-800">Harxhimet e Ndërtesës</h2>
+            <div class="p-4 sm:p-5 border-b border-slate-100 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5 text-slate-700"></i>
+                        <h2 id="ui-expenses-title" class="text-base sm:text-lg font-bold text-slate-800">Harxhimet e Ndërtesës</h2>
+                    </div>
+                    <button onclick="openExpenseModal()" id="add-expense-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span id="ui-add-expense">Shto Harxhim</span>
+                    </button>
                 </div>
-                <button onclick="openExpenseModal()" id="add-expense-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-all shadow-sm">
-                    <i data-lucide="plus" class="w-4 h-4"></i>
-                    <span id="ui-add-expense">Shto Harxhim</span>
-                </button>
+
+                <!-- Category Summary Cards / Filter Pills -->
+                <div id="expense-category-cards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase tracking-wider border-b border-slate-200">
                             <th class="px-4 py-3 w-12">#</th>
+                            <th id="ui-th-cat" class="px-4 py-3 w-36">Kategoria</th>
                             <th id="ui-th-desc" class="px-4 py-3">Përshkrimi / Data</th>
-                            <th id="ui-th-amount" class="px-4 py-3 text-right w-36">Shuma</th>
+                            <th id="ui-th-amount" class="px-4 py-3 text-right w-32">Shuma</th>
                             <th class="px-4 py-3 text-right w-24 hidden admin-col"></th>
                         </tr>
                     </thead>
                     <tbody id="expenses-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
                     <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
                         <tr>
-                            <td colspan="2" id="ui-expenses-total-label" class="px-4 py-3 text-right text-slate-700">Totali i Harxhimeve:</td>
+                            <td colspan="3" id="ui-expenses-total-label" class="px-4 py-3 text-right text-slate-700">Totali i Harxhimeve:</td>
                             <td id="expenses-total-value" class="px-4 py-3 text-right text-rose-600 text-base">€0.00</td>
                             <td class="hidden admin-col"></td>
                         </tr>
@@ -279,6 +285,16 @@
             <input type="hidden" id="edit-exp-id">
             <div class="space-y-3">
                 <div>
+                    <label id="ui-label-exp-cat" class="block text-xs font-semibold text-slate-600 mb-1">Kategoria</label>
+                    <select id="edit-exp-cat" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                        <option value="evn">EVN / Rryma</option>
+                        <option value="cleaner">Pastruesja</option>
+                        <option value="supplies">Mjete Pastrimi</option>
+                        <option value="repairs">Dera & Riparime</option>
+                        <option value="other">Të tjera</option>
+                    </select>
+                </div>
+                <div>
                     <label id="ui-label-exp-desc" class="block text-xs font-semibold text-slate-600 mb-1">Përshkrimi / Data</label>
                     <input id="edit-exp-desc" type="text" placeholder="p.sh. Pastruesja - Janar" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
                 </div>
@@ -300,6 +316,7 @@
                 <h3 class="text-lg font-bold text-slate-800">Ndrysho Shënimet</h3>
                 <button onclick="closeNotesModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
+            <p class="text-xs text-slate-500">Nëse i lini bosh, do të shfaqen automatikisht tekstet e përkthyera në SQ / MK / TR.</p>
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Venhar Misimi (Kati 5)</label>
@@ -335,18 +352,21 @@
                 itemsUnit: "artikuj", progressLabel: "Progresi i Mbledhjes", title2027: "Plani për vitin 2027:",
                 desc2027: "Kati i 1-rë dhe i 2-të paguajnë 100€/vit (pa ashensor dhe fond rezervë ashensori), ndërsa katet 3–8 paguajnë 120€/vit.",
                 notesTitle: "Shënime të Verifikuara & Borxhe të Arkës (2026)",
+                noteVenharTitle: "Venhar Misimi (Kati 5)",
+                noteZiberTitle: "Ziber Emini (Kati 8)",
                 noteVenhar: "Ka paguar energjinë elektrike (EVN) për dy muaj: 3,844 DEN (27.01–23.02) + 3,828 DEN (28.05–24.06) = 7,672 DEN. Minus detyrimi 120€ (7,350 DEN) = <strong>5€ kthim mbrapsht</strong>.",
                 noteZiber: "Ka paguar derën e hyrjes 1,400€ (dhënë 600€, <strong>800€ borxh</strong>) dhe 4 fatura EVN 2026 në vlerë <strong>195€ borxh</strong>. Totali borxh ndaj Ziberit: <strong>995€</strong>.",
                 residentsTitle: "Banorët & Pagesat (40)", searchPlaceholder: "Kërko banorin...", allFloors: "Të gjitha",
                 filterAll: "Të gjithë", filterPaid: "Paguar", filterUnpaid: "Pa paguar", editNotesBtn: "Ndrysho", floorLabel: "Kati",
                 thFloor: "Kati", thName: "Banori / Banesa", thStatus: "Statusi", thPaid: "Paguar", thUnpaid: "Pa paguar", thActions: "Veprime",
                 statusPaid: "Paguar", statusPartial: "Pjesërisht", statusUnpaid: "Pa paguar", expensesTitle: "Harxhimet e Ndërtesës",
-                addExpense: "Shto Harxhim", thDesc: "Përshkrimi / Data", thAmount: "Shuma", expensesTotalLabel: "Totali i Harxhimeve:",
+                addExpense: "Shto Harxhim", thCat: "Kategoria", thDesc: "Përshkrimi / Data", thAmount: "Shuma", expensesTotalLabel: "Totali:",
                 emptyExpenses2027: "Nuk ka ende harxhime për vitin 2027.", pinTitle: "Hyrja e Adminit",
                 pinDesc: "Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale:", pinError: "PIN i gabuar!",
                 confirm: "Konfirmo", editResTitle: "Ndrysho Pagesën", labelResName: "Emri i Banorit / Banesa", labelResTarget: "Detyrimi (€)",
-                labelResPaid: "Paguar (€)", expModalTitle: "Shto / Ndrysho Harxhim", labelExpDesc: "Përshkrimi / Data", labelExpAmount: "Shuma (€)",
-                cancel: "Anulo", save: "Ruaj", savedToast: "U ruajt në kohë reale!", deletedToast: "U fshi me sukses!"
+                labelResPaid: "Paguar (€)", expModalTitle: "Shto / Ndrysho Harxhim", labelExpCat: "Kategoria", labelExpDesc: "Përshkrimi / Data", labelExpAmount: "Shuma (€)",
+                cancel: "Anulo", save: "Ruaj", savedToast: "U ruajt në kohë reale!", deletedToast: "U fshi me sukses!",
+                cats: { all: "Të gjitha", evn: "EVN / Rryma", cleaner: "Pastruesja", supplies: "Mjete Pastrimi", repairs: "Dera & Riparime", other: "Të tjera" }
             },
             mk: {
                 title: "Ndertesa te Vardari - Статистика и Каса", syncConnected: "Во живо (Live)", syncLocal: "Локален режим",
@@ -356,18 +376,21 @@
                 itemsUnit: "ставки", progressLabel: "Напредок на наплата", title2027: "План за 2027 година:",
                 desc2027: "1-ви и 2-ри кат плаќаат 100€/год (без лифт и резервен фонд за лифт), а катовите 3–8 плаќаат 120€/год.",
                 notesTitle: "Потврдени забелешки и долгови на касата (2026)",
+                noteVenharTitle: "Венхар Мисими (Кат 5)",
+                noteZiberTitle: "Зибер Емини (Кат 8)",
                 noteVenhar: "Платил струја (ЕВН) за два месеци: 3.844 ДЕН (27.01–23.02) + 3.828 ДЕН (28.05–24.06) = 7.672 ДЕН. Минус обврска 120€ (7.350 ДЕН) = <strong>5€ за враќање</strong>.",
                 noteZiber: "Ја платил влезната врата 1.400€ (дадени 600€, <strong>800€ долг</strong>) и 4 сметки ЕВН 2026 во износ од <strong>195€ долг</strong>. Вкупен долг кон Зибер: <strong>995€</strong>.",
                 residentsTitle: "Станари и Уплати (40)", searchPlaceholder: "Пребарај станар...", allFloors: "Сите",
                 filterAll: "Сите", filterPaid: "Платено", filterUnpaid: "Неплатено", editNotesBtn: "Уреди", floorLabel: "Кат",
                 thFloor: "Кат", thName: "Станар / Стан", thStatus: "Статус", thPaid: "Платено", thUnpaid: "Неплатено", thActions: "Акции",
                 statusPaid: "Платено", statusPartial: "Делумно", statusUnpaid: "Неплатено", expensesTitle: "Трошоци на зградата",
-                addExpense: "Додај трошок", thDesc: "Опис / Датум", thAmount: "Износ", expensesTotalLabel: "Вкупни трошоци:",
+                addExpense: "Додај трошок", thCat: "Категорија", thDesc: "Опис / Датум", thAmount: "Износ", expensesTotalLabel: "Вкупно:",
                 emptyExpenses2027: "Сè уште нема трошоци за 2027 година.", pinTitle: "Админ најава",
                 pinDesc: "Внесете ПИН за уредување во живо:", pinError: "Погрешен ПИН!",
                 confirm: "Потврди", editResTitle: "Уреди уплата", labelResName: "Име на станар / Стан", labelResTarget: "Обврска (€)",
-                labelResPaid: "Платено (€)", expModalTitle: "Додај / Уреди трошок", labelExpDesc: "Опис / Датум", labelExpAmount: "Износ (€)",
-                cancel: "Откажи", save: "Зачувај", savedToast: "Зачувано во живо!", deletedToast: "Успешно избришано!"
+                labelResPaid: "Платено (€)", expModalTitle: "Додај / Уреди трошок", labelExpCat: "Категорија", labelExpDesc: "Опис / Датум", labelExpAmount: "Износ (€)",
+                cancel: "Откажи", save: "Зачувај", savedToast: "Зачувано во живо!", deletedToast: "Успешно избришано!",
+                cats: { all: "Сите", evn: "ЕВН / Струја", cleaner: "Чистачка", supplies: "Средства за хигиена", repairs: "Врата и поправки", other: "Останато" }
             },
             tr: {
                 title: "Ndertesa te Vardari - İstatistik & Kasa", syncConnected: "Gerçek zamanlı (Live)", syncLocal: "Yerel mod",
@@ -377,19 +400,121 @@
                 itemsUnit: "kalem", progressLabel: "Tahsilat İlerlemesi", title2027: "2027 Yılı Planı:",
                 desc2027: "1. ve 2. katlar yılda 100€ (asansör ve asansör rezerv fonu hariç), 3–8. katlar ise yılda 120€ öder.",
                 notesTitle: "Doğrulanmış Notlar & Kasa Borçları (2026)",
+                noteVenharTitle: "Venhar Misimi (Kat 5)",
+                noteZiberTitle: "Ziber Emini (Kat 8)",
                 noteVenhar: "İki aylık elektrik (EVN) ödedi: 3.844 DEN (27.01–23.02) + 3.828 DEN (28.05–24.06) = 7.672 DEN. 120€ aidat (7.350 DEN) düşülünce = <strong>5€ iade</strong>.",
                 noteZiber: "Giriş kapısını 1.400€ ödedi (600€ verildi, <strong>800€ borç</strong>) ve 4 EVN faturası <strong>195€ borç</strong>. Ziber'e toplam borç: <strong>995€</strong>.",
                 residentsTitle: "Daire Sakinleri & Ödemeler (40)", searchPlaceholder: "Sakin ara...", allFloors: "Tümü",
                 filterAll: "Tümü", filterPaid: "Ödendi", filterUnpaid: "Ödenmedi", editNotesBtn: "Düzenle", floorLabel: "Kat",
                 thFloor: "Kat", thName: "Sakin / Daire", thStatus: "Durum", thPaid: "Ödenen", thUnpaid: "Ödenmeyen", thActions: "İşlem",
                 statusPaid: "Ödendi", statusPartial: "Kısmi", statusUnpaid: "Ödenmedi", expensesTitle: "Apartman Giderleri",
-                addExpense: "Gider Ekle", thDesc: "Açıklama / Tarih", thAmount: "Tutar", expensesTotalLabel: "Toplam Gider:",
+                addExpense: "Gider Ekle", thCat: "Kategori", thDesc: "Açıklama / Tarih", thAmount: "Tutar", expensesTotalLabel: "Toplam:",
                 emptyExpenses2027: "2027 yılı için henüz gider girilmedi.", pinTitle: "Yönetici Girişi",
                 pinDesc: "Gerçek zamanlı düzenleme için PIN girin:", pinError: "Hatalı PIN!",
                 confirm: "Onayla", editResTitle: "Ödeme Düzenle", labelResName: "Sakin Adı / Daire", labelResTarget: "Aidat (€)",
-                labelResPaid: "Ödenen (€)", expModalTitle: "Gider Ekle / Düzenle", labelExpDesc: "Açıklama / Tarih", labelExpAmount: "Tutar (€)",
-                cancel: "İptal", save: "Kaydet", savedToast: "Gerçek zamanlı kaydedildi!", deletedToast: "Başarıyla silindi!"
+                labelResPaid: "Ödenen (€)", expModalTitle: "Gider Ekle / Düzenle", labelExpCat: "Kategori", labelExpDesc: "Açıklama / Tarih", labelExpAmount: "Tutar (€)",
+                cancel: "İptal", save: "Kaydet", savedToast: "Gerçek zamanlı kaydedildi!", deletedToast: "Başarıyla silindi!",
+                cats: { all: "Tümü", evn: "EVN / Elektrik", cleaner: "Temizlikçi", supplies: "Temizlik Malz.", repairs: "Kapı & Tamirat", other: "Diğer" }
             }
+        };
+
+        // Translations for default 2026 expenses
+        const expenseTranslations = {
+            e1: {
+                sq: "Rregullimi i Çipit dhe ziles - 25.08.2026",
+                mk: "Поправка на чип и ѕвонче - 25.08.2026",
+                tr: "Çip ve zil tamiri - 25.08.2026"
+            },
+            e2: {
+                sq: "Dera e hyrjes - 03.08.2026 (Paguar nga Ziber Emini, total 1400€, dhënë 600€, 800€ borxh ndaj Ziberit)",
+                mk: "Влезна врата - 03.08.2026 (Платено од Зибер Емини, вкупно 1400€, дадени 600€, 800€ долг кон Зибер)",
+                tr: "Giriş kapısı - 03.08.2026 (Ziber Emini ödedi, toplam 1400€, verilen 600€, 800€ borç)"
+            },
+            e3: {
+                sq: "Materialet e nevojshme për pastrimin e Banesës",
+                mk: "Потребни материјали за чистење на зградата",
+                tr: "Apartman temizliği için gerekli malzemeler"
+            },
+            e4: {
+                sq: "Tepikat para derës së hyrjes - 27.10.2026",
+                mk: "Теписи пред влезната врата - 27.10.2026",
+                tr: "Giriş kapısı önü paspaslar - 27.10.2026"
+            },
+            e5: {
+                sq: "Materiale për pastrim - 17.10.2026",
+                mk: "Средства за чистење - 17.10.2026",
+                tr: "Temizlik malzemeleri - 17.10.2026"
+            },
+            e6: {
+                sq: "Banorët që kanë paguar në denarë, kanë dhënë më pak!",
+                mk: "Разлика од уплати во денари (курсна разлика)",
+                tr: "Denar ile ödeme yapanların kur farkı"
+            },
+            e7: {
+                sq: "Banorit Venhar Misimi i kthehen mbrapshtë 5€",
+                mk: "На станарот Венхар Мисими му се враќаат 5€",
+                tr: "Venhar Misimi'ye 5€ iade edildi"
+            },
+            e8: {
+                sq: "EVN - 27.01.2026 - 23.02.2026 | 28.05.2026 - 24.06.2026",
+                mk: "ЕВН - 27.01.2026 - 23.02.2026 | 28.05.2026 - 24.06.2026",
+                tr: "EVN - 27.01.2026 - 23.02.2026 | 28.05.2026 - 24.06.2026"
+            },
+            e9: {
+                sq: "EVN - 25.06.2026 - 30.07.2026",
+                mk: "ЕВН - 25.06.2026 - 30.07.2026",
+                tr: "EVN - 25.06.2026 - 30.07.2026"
+            },
+            e10: {
+                sq: "EVN - 31.07.2026 - 27.08.2026",
+                mk: "ЕВН - 31.07.2026 - 27.08.2026",
+                tr: "EVN - 31.07.2026 - 27.08.2026"
+            },
+            e11: {
+                sq: "Printimi i fletave për vërejtjen para përmbarimit dërguar banorëve - 100Den",
+                mk: "Печатење опомени пред извршување за станарите - 100 Ден",
+                tr: "Sakinlere gönderilen icra öncesi uyarı çıktıları - 100 Den"
+            },
+            e12: {
+                sq: "EVN - 28.08.2026 - 29.09.2026",
+                mk: "ЕВН - 28.08.2026 - 29.09.2026",
+                tr: "EVN - 28.08.2026 - 29.09.2026"
+            },
+            e13: {
+                sq: "EVN - 30.09.2026 - 29.10.2026",
+                mk: "ЕВН - 30.09.2026 - 29.10.2026",
+                tr: "EVN - 30.09.2026 - 29.10.2026"
+            },
+            e14: {
+                sq: "Kapëse fletësh - Kapja e fletëve të EVN-së, dokumenteve tjera - 04.11.2026",
+                mk: "Спојувалки/папки за ЕВН сметки и документи - 04.11.2026",
+                tr: "EVN faturaları ve belgeler için dosya/klips - 04.11.2026"
+            },
+            e15: {
+                sq: "Pastruesja - Tetor (4 x 25€)",
+                mk: "Чистачка - Октомври (4 x 25€)",
+                tr: "Temizlikçi - Ekim (4 x 25€)"
+            }
+        };
+
+        // Helper to detect category even for old expenses saved in Firebase without a `cat` field
+        function getExpenseCategory(e) {
+            if (e.cat && ['evn', 'cleaner', 'supplies', 'repairs', 'other'].includes(e.cat)) return e.cat;
+            const d = (e.desc || '').toLowerCase();
+            if (d.includes('evn') || d.includes('rrym') || d.includes('евн')) return 'evn';
+            if (d.includes('pastrues') || d.includes('чистач') || d.includes('temizlikçi')) return 'cleaner';
+            if (d.includes('material') || d.includes('tepik') || d.includes('pastrim') || d.includes('средства')) return 'supplies';
+            if (d.includes('dera') || d.includes('çip') || d.includes('zile') || d.includes('врата') || d.includes('kapı')) return 'repairs';
+            return 'other';
+        }
+
+        const catStyles = {
+            all: "bg-slate-900 text-white border-slate-900",
+            evn: "bg-amber-50 text-amber-700 border-amber-200",
+            cleaner: "bg-emerald-50 text-emerald-700 border-emerald-200",
+            supplies: "bg-sky-50 text-sky-700 border-sky-200",
+            repairs: "bg-indigo-50 text-indigo-700 border-indigo-200",
+            other: "bg-slate-100 text-slate-700 border-slate-200"
         };
 
         const defaultResidents2026 = [
@@ -436,21 +561,21 @@
         ];
 
         const defaultExpenses2026 = [
-            { id: "e1", desc: "Rregullimi i Çipit dhe ziles - 25.08.2026", amount: 80.00 },
-            { id: "e2", desc: "Dera e hyrjes - 03.08.2026 (Paguar nga Ziber Emini, total 1400€, dhënë 600€, 800€ borxh ndaj Ziberit)", amount: 600.00 },
-            { id: "e3", desc: "Materialet e nevojshme për pastrimin e Banesës", amount: 51.47 },
-            { id: "e4", desc: "Tepikat para derës së hyrjes - 27.10.2026", amount: 7.79 },
-            { id: "e5", desc: "Materiale për pastrim - 17.10.2026", amount: 27.70 },
-            { id: "e6", desc: "Banorët që kanë paguar në denarë, kanë dhënë më pak!", amount: 3.83 },
-            { id: "e7", desc: "Banorit Venhar Misimi i kthehen mbrapshtë 5€", amount: 5.00 },
-            { id: "e8", desc: "EVN - 27.01.2026 - 23.02.2026 | 28.05.2026 - 24.06.2026", amount: 125.00 },
-            { id: "e9", desc: "EVN - 25.06.2026 - 30.07.2026", amount: 84.72 },
-            { id: "e10", desc: "EVN - 31.07.2026 - 27.08.2026", amount: 65.26 },
-            { id: "e11", desc: "Printimi i fletave për vërejtjen para përmbarimit dërguar banorëve - 100Den", amount: 1.62 },
-            { id: "e12", desc: "EVN - 28.08.2026 - 29.09.2026", amount: 65.82 },
-            { id: "e13", desc: "EVN - 30.09.2026 - 29.10.2026", amount: 59.41 },
-            { id: "e14", desc: "Kapëse fletësh - Kapja e fletëve të EVN-së, dokumenteve tjera - 04.11.2026", amount: 7.83 },
-            { id: "e15", desc: "Pastruesja - Tetor (4 x 25€)", amount: 100.00 }
+            { id: "e1", cat: "repairs", desc: expenseTranslations.e1.sq, amount: 80.00 },
+            { id: "e2", cat: "repairs", desc: expenseTranslations.e2.sq, amount: 600.00 },
+            { id: "e3", cat: "supplies", desc: expenseTranslations.e3.sq, amount: 51.47 },
+            { id: "e4", cat: "supplies", desc: expenseTranslations.e4.sq, amount: 7.79 },
+            { id: "e5", cat: "supplies", desc: expenseTranslations.e5.sq, amount: 27.70 },
+            { id: "e6", cat: "other", desc: expenseTranslations.e6.sq, amount: 3.83 },
+            { id: "e7", cat: "other", desc: expenseTranslations.e7.sq, amount: 5.00 },
+            { id: "e8", cat: "evn", desc: expenseTranslations.e8.sq, amount: 125.00 },
+            { id: "e9", cat: "evn", desc: expenseTranslations.e9.sq, amount: 84.72 },
+            { id: "e10", cat: "evn", desc: expenseTranslations.e10.sq, amount: 65.26 },
+            { id: "e11", cat: "other", desc: expenseTranslations.e11.sq, amount: 1.62 },
+            { id: "e12", cat: "evn", desc: expenseTranslations.e12.sq, amount: 65.82 },
+            { id: "e13", cat: "evn", desc: expenseTranslations.e13.sq, amount: 59.41 },
+            { id: "e14", cat: "other", desc: expenseTranslations.e14.sq, amount: 7.83 },
+            { id: "e15", cat: "cleaner", desc: expenseTranslations.e15.sq, amount: 100.00 }
         ];
 
         const defaultResidents2027 = defaultResidents2026.map(r => ({
@@ -458,9 +583,10 @@
         }));
 
         let appState = {
-            lang: 'sq', year: 2026, floorFilter: 'all', statusFilter: 'all', isAdmin: false,
+            lang: 'sq', year: 2026, floorFilter: 'all', statusFilter: 'all', expenseFilter: 'all', isAdmin: false,
             data: {
-                2026: { residents: JSON.parse(JSON.stringify(defaultResidents2026)), expenses: JSON.parse(JSON.stringify(defaultExpenses2026)), notes: { venhar: i18n.sq.noteVenhar, ziber: i18n.sq.noteZiber } },
+                // Leave notes empty by default so i18n translates automatically in SQ / MK / TR
+                2026: { residents: JSON.parse(JSON.stringify(defaultResidents2026)), expenses: JSON.parse(JSON.stringify(defaultExpenses2026)), notes: { venhar: '', ziber: '' } },
                 2027: { residents: JSON.parse(JSON.stringify(defaultResidents2027)), expenses: [], notes: { venhar: '', ziber: '' } }
             }
         };
@@ -536,8 +662,15 @@
             document.getElementById('ui-2027-title').textContent = t.title2027;
             document.getElementById('ui-2027-desc').textContent = t.desc2027;
             document.getElementById('ui-notes-title').textContent = t.notesTitle;
-            document.getElementById('ui-note-venhar').innerHTML = (yrData.notes && yrData.notes.venhar) ? yrData.notes.venhar : t.noteVenhar;
-            document.getElementById('ui-note-ziber').innerHTML = (yrData.notes && yrData.notes.ziber) ? yrData.notes.ziber : t.noteZiber;
+            document.getElementById('ui-note-venhar-title').textContent = t.noteVenharTitle;
+            document.getElementById('ui-note-ziber-title').textContent = t.noteZiberTitle;
+
+            // Always translate notes if they are empty or match the default Albanian text saved previously
+            const customVenhar = yrData.notes && yrData.notes.venhar ? yrData.notes.venhar.trim() : '';
+            const customZiber = yrData.notes && yrData.notes.ziber ? yrData.notes.ziber.trim() : '';
+            document.getElementById('ui-note-venhar').innerHTML = (!customVenhar || customVenhar === i18n.sq.noteVenhar) ? t.noteVenhar : customVenhar;
+            document.getElementById('ui-note-ziber').innerHTML = (!customZiber || customZiber === i18n.sq.noteZiber) ? t.noteZiber : customZiber;
+
             document.getElementById('ui-edit-notes-btn').textContent = t.editNotesBtn;
             document.getElementById('ui-residents-title').textContent = t.residentsTitle;
             document.getElementById('search-input').placeholder = t.searchPlaceholder;
@@ -549,6 +682,7 @@
             document.getElementById('ui-th-actions').textContent = t.thActions;
             document.getElementById('ui-expenses-title').textContent = t.expensesTitle;
             document.getElementById('ui-add-expense').textContent = t.addExpense;
+            document.getElementById('ui-th-cat').textContent = t.thCat;
             document.getElementById('ui-th-desc').textContent = t.thDesc;
             document.getElementById('ui-th-amount').textContent = t.thAmount;
             document.getElementById('ui-expenses-total-label').textContent = t.expensesTotalLabel;
@@ -560,12 +694,21 @@
             document.getElementById('ui-label-res-target').textContent = t.labelResTarget;
             document.getElementById('ui-label-res-paid').textContent = t.labelResPaid;
             document.getElementById('ui-exp-modal-title').textContent = t.expModalTitle;
+            document.getElementById('ui-label-exp-cat').textContent = t.labelExpCat;
             document.getElementById('ui-label-exp-desc').textContent = t.labelExpDesc;
             document.getElementById('ui-label-exp-amount').textContent = t.labelExpAmount;
             document.getElementById('ui-cancel-1').textContent = t.cancel;
             document.getElementById('ui-save-1').textContent = t.save;
             document.getElementById('ui-cancel-2').textContent = t.cancel;
             document.getElementById('ui-save-2').textContent = t.save;
+
+            // Translate select options in expense modal
+            const catSelect = document.getElementById('edit-exp-cat');
+            if (catSelect) {
+                Array.from(catSelect.options).forEach(opt => {
+                    if (t.cats[opt.value]) opt.textContent = t.cats[opt.value];
+                });
+            }
 
             document.querySelectorAll('.lang-btn').forEach(btn => {
                 btn.className = btn.dataset.lang === appState.lang
@@ -681,31 +824,64 @@
 
         function renderExpenses() {
             const t = i18n[appState.lang];
-            const expenses = appState.data[appState.year].expenses;
-            const total = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-            document.getElementById('expenses-tbody').innerHTML = expenses.length === 0
-                ? `<tr><td colspan="4" class="px-4 py-10 text-center text-slate-400 text-sm">${t.emptyExpenses2027}</td></tr>`
-                : expenses.map((e, idx) => `<tr class="hover:bg-slate-50/80 transition-colors">
-                    <td class="px-4 py-3 text-xs font-mono text-slate-400">${idx + 1}</td>
-                    <td class="px-4 py-3 text-slate-800 font-medium">${e.desc}</td>
-                    <td class="px-4 py-3 text-right font-bold">${formatEuro(e.amount)}</td>
-                    <td class="px-4 py-3 text-right whitespace-nowrap ${appState.isAdmin ? '' : 'hidden'} admin-col">
-                        <button onclick="openExpenseModal('${e.id}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                        <button onclick="deleteExpense('${e.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                    </td>
-                </tr>`).join('');
-            document.getElementById('expenses-total-value').textContent = formatEuro(total);
+            const allExpenses = appState.data[appState.year].expenses;
+
+            // Calculate totals per category
+            const totals = { all: 0, evn: 0, cleaner: 0, supplies: 0, repairs: 0, other: 0 };
+            allExpenses.forEach(e => {
+                const cat = getExpenseCategory(e);
+                const amt = Number(e.amount || 0);
+                totals.all += amt;
+                totals[cat] = (totals[cat] || 0) + amt;
+            });
+
+            // Render interactive category summary cards
+            const catOrder = ['all', 'evn', 'cleaner', 'supplies', 'repairs', 'other'];
+            document.getElementById('expense-category-cards').innerHTML = catOrder.map(cat => {
+                const active = appState.expenseFilter === cat;
+                return `<button onclick="setExpenseFilter('${cat}')" class="text-left p-3 rounded-xl border transition-all ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    <div class="text-[11px] font-semibold ${active ? 'text-slate-300' : 'text-slate-500'} truncate">${t.cats[cat]}</div>
+                    <div class="text-sm sm:text-base font-extrabold mt-0.5">${formatEuro(totals[cat])}</div>
+                </button>`;
+            }).join('');
+
+            const filtered = allExpenses.filter(e => appState.expenseFilter === 'all' || getExpenseCategory(e) === appState.expenseFilter);
+            const filteredTotal = filtered.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+            document.getElementById('expenses-tbody').innerHTML = filtered.length === 0
+                ? `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400 text-sm">${t.emptyExpenses2027}</td></tr>`
+                : filtered.map((e, idx) => {
+                    const cat = getExpenseCategory(e);
+                    const translatedDesc = (expenseTranslations[e.id] && expenseTranslations[e.id][appState.lang])
+                        ? expenseTranslations[e.id][appState.lang]
+                        : e.desc;
+                    return `<tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="px-4 py-3 text-xs font-mono text-slate-400">${idx + 1}</td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <span class="inline-flex px-2.5 py-0.5 rounded-lg text-xs font-semibold border ${catStyles[cat] || catStyles.other}">${t.cats[cat]}</span>
+                        </td>
+                        <td class="px-4 py-3 text-slate-800 font-medium">${translatedDesc}</td>
+                        <td class="px-4 py-3 text-right font-bold">${formatEuro(e.amount)}</td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap ${appState.isAdmin ? '' : 'hidden'} admin-col">
+                            <button onclick="openExpenseModal('${e.id}')" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-900 hover:text-white mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteExpense('${e.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </td>
+                    </tr>`;
+                }).join('');
+            document.getElementById('expenses-total-value').textContent = formatEuro(filteredTotal);
             if (window.lucide) lucide.createIcons();
         }
 
         window.setLanguage = lang => { appState.lang = lang; renderAll(); };
-        window.switchYear = yr => { appState.year = yr; appState.floorFilter = 'all'; renderAll(); };
+        window.switchYear = yr => { appState.year = yr; appState.floorFilter = 'all'; appState.expenseFilter = 'all'; renderAll(); };
         window.setFloorFilter = f => { appState.floorFilter = f === 'all' ? 'all' : Number(f); renderFloorFilters(); renderResidents(); };
         window.setStatusFilter = s => { appState.statusFilter = s; renderStatusFilters(); renderResidents(); };
+        window.setExpenseFilter = c => { appState.expenseFilter = c; renderExpenses(); };
+
         window.openNotesModal = () => {
-            const yrData = appState.data[appState.year], t = i18n[appState.lang];
-            document.getElementById('edit-note-venhar').value = (yrData.notes && yrData.notes.venhar) ? yrData.notes.venhar : t.noteVenhar;
-            document.getElementById('edit-note-ziber').value = (yrData.notes && yrData.notes.ziber) ? yrData.notes.ziber : t.noteZiber;
+            const yrData = appState.data[appState.year];
+            document.getElementById('edit-note-venhar').value = (yrData.notes && yrData.notes.venhar) ? yrData.notes.venhar : '';
+            document.getElementById('edit-note-ziber').value = (yrData.notes && yrData.notes.ziber) ? yrData.notes.ziber : '';
             document.getElementById('notes-modal').classList.remove('hidden');
         };
         window.closeNotesModal = () => document.getElementById('notes-modal').classList.add('hidden');
@@ -746,18 +922,31 @@
         window.openExpenseModal = (id = null) => {
             if (id) {
                 const exp = appState.data[appState.year].expenses.find(e => e.id === id); if (!exp) return;
-                document.getElementById('edit-exp-id').value = exp.id; document.getElementById('edit-exp-desc').value = exp.desc; document.getElementById('edit-exp-amount').value = exp.amount;
+                document.getElementById('edit-exp-id').value = exp.id;
+                document.getElementById('edit-exp-cat').value = getExpenseCategory(exp);
+                document.getElementById('edit-exp-desc').value = exp.desc;
+                document.getElementById('edit-exp-amount').value = exp.amount;
             } else {
-                document.getElementById('edit-exp-id').value = ''; document.getElementById('edit-exp-desc').value = ''; document.getElementById('edit-exp-amount').value = '';
+                document.getElementById('edit-exp-id').value = '';
+                document.getElementById('edit-exp-cat').value = 'evn';
+                document.getElementById('edit-exp-desc').value = '';
+                document.getElementById('edit-exp-amount').value = '';
             }
             document.getElementById('expense-modal').classList.remove('hidden');
         };
         window.closeExpenseModal = () => document.getElementById('expense-modal').classList.add('hidden');
         window.saveExpense = async () => {
-            const id = document.getElementById('edit-exp-id').value, desc = document.getElementById('edit-exp-desc').value.trim(), amount = Number(document.getElementById('edit-exp-amount').value || 0);
+            const id = document.getElementById('edit-exp-id').value;
+            const cat = document.getElementById('edit-exp-cat').value;
+            const desc = document.getElementById('edit-exp-desc').value.trim();
+            const amount = Number(document.getElementById('edit-exp-amount').value || 0);
             if (!desc) return;
-            if (id) { const exp = appState.data[appState.year].expenses.find(e => e.id === id); if (exp) { exp.desc = desc; exp.amount = amount; } }
-            else { appState.data[appState.year].expenses.push({ id: 'e' + Date.now(), desc, amount }); }
+            if (id) {
+                const exp = appState.data[appState.year].expenses.find(e => e.id === id);
+                if (exp) { exp.cat = cat; exp.desc = desc; exp.amount = amount; }
+            } else {
+                appState.data[appState.year].expenses.push({ id: 'e' + Date.now(), cat, desc, amount });
+            }
             closeExpenseModal(); renderAll(); await persistCurrentYear(); showToast(i18n[appState.lang].savedToast);
         };
         window.deleteExpense = async id => {
