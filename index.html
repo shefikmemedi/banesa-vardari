@@ -25,6 +25,7 @@ dialog{border:none;border-radius:20px;padding:0;width:min(530px,calc(100% - 30px
 @media(max-width:820px){.wrap{padding:0 19px}.header-inner{min-height:70px;gap:10px}.header-actions{gap:6px}.lang button{padding:7px 8px}.lang .full{display:none}.brand-sub{display:none}.admin{padding:9px 10px}.overview{grid-template-columns:1fr}.balance{min-height:215px}.summary-kpis{grid-template-columns:repeat(3,1fr)}.kpi:first-child{grid-column:auto}.progress{grid-template-columns:minmax(0,1fr) 115px;gap:16px}.progress-side{padding-left:16px}.cat-grid{grid-template-columns:repeat(3,1fr)}.section{padding:20px}.note-grid{gap:10px}}
 @media(max-width:570px){.wrap{padding:0 14px}.header-inner{flex-wrap:wrap;gap:10px;padding-top:11px;padding-bottom:10px}.brand-icon{height:39px;width:39px;border-radius:12px}.brand-icon svg{width:23px;height:23px}.brand-name{font-size:15px}.header-actions{margin-left:auto}.admin span{display:none}.admin{min-height:38px;padding:8px 10px}.lang button{padding:7px 8px}.intro{display:grid;gap:15px}.intro p{font-size:14px}.year-control{display:flex;align-items:center;justify-content:space-between;gap:14px}.year-control label{margin:0;font-size:14px}.years button{padding:8px 22px}main{padding-top:23px!important;gap:17px}.status-line{font-size:12px}.balance{padding:20px;min-height:205px}.summary-kpis{grid-template-columns:1fr 1fr;gap:9px}.kpi:first-child{grid-column:span 2}.kpi{padding:13px}.kpi .label{font-size:12px}.kpi .amount{font-size:25px}.kpi .detail{font-size:12px}.progress{padding:16px;grid-template-columns:1fr;gap:12px}.progress-side{border-left:none;border-top:1px solid var(--border);padding:11px 0 0;display:flex;gap:10px;align-items:center}.progress-side strong{font-size:21px}.progress-side span{font-size:12px}.quick-links a{flex:1 1 auto;justify-content:center;padding:9px 10px}.note-grid{grid-template-columns:1fr}.section{padding:17px 13px}.section-head{flex-wrap:wrap;margin-bottom:14px}.section-head p{font-size:13px}.filters{gap:8px}.filters .select-wrap{flex:1 1 125px;min-width:0}.search{flex:1 1 100%}.cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.category{padding:11px}.category[aria-pressed=true]{padding:10px}.category strong{font-size:18px}.table-wrap{overflow:visible;border:0;border-radius:0}.table,.table tbody{display:block}.table thead{display:none}.table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;border:1px solid var(--border);border-radius:13px;padding:13px;margin-bottom:8px;background:#fff}.table td{display:block;border:0;padding:0;white-space:normal;overflow-wrap:anywhere;min-width:0}.table td[data-label]:before{content:attr(data-label);display:block;font-size:11px;font-weight:650;color:var(--muted);margin-bottom:3px}.table .name,.table .expense-desc{grid-column:span 2;font-size:15px}.table .num{text-align:left;white-space:normal}.table .row-actions{grid-column:span 2;justify-content:flex-end}.table td.empty{grid-column:span 2;padding:12px}.table .expense-desc{grid-row:1}.table .expense-cat{max-width:100%}.table td.index{display:none}.table .status{font-size:11px}.table .floor-cell{grid-column:auto}.total-row strong{font-size:18px}.modal-inner{padding:18px}.modal-actions{flex-wrap:wrap}.modal-actions button{flex:1}.footer-inner{font-size:12px}.desktop-only{display:none}.sync-warning{font-size:12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fill{transition:none}}
+.notes-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center}.new-note-grid:not([hidden]){margin-top:12px}.note-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.note-actions .small-btn{font-size:12px}.empty-notes{color:var(--muted);font-size:14px;padding:12px 0}.custom-note h3{overflow-wrap:anywhere}.lang-fields h3{margin-bottom:5px}.lang-fields input{margin-bottom:8px}@media(max-width:570px){.notes-actions{justify-content:flex-start;width:100%}.notes-actions button{flex:1 1 auto;white-space:normal}.new-note-grid:not([hidden]){margin-top:10px}}
 </style>
 </head>
 <body>
@@ -48,17 +49,19 @@ dialog{border:none;border-radius:20px;padding:0;width:min(530px,calc(100% - 30px
 <section class="card section" id="payments"><div class="section-head"><div><div class="section-title"><div class="iconbox" data-icon="users"></div><h2 data-t="paymentsTitle">Pagesat e banesave</h2></div><p data-t="paymentsDesc">Kërkoni sipas emrit, numrit të regjistrimit ose katit për të parë sa është paguar dhe sa ka mbetur pa paguar.</p></div></div>
 <div class="filters"><div class="search"><label class="field-label" for="search" data-t="searchLabel">Kërko banesën ose emrin</label><div class="input-wrap"><span data-icon="search"></span><input id="search" type="search" data-placeholder="searchPlaceholder" placeholder="P.sh. 12 ose emri"></div></div><div class="select-wrap"><label class="field-label" for="floor-filter" data-t="floor">Kati</label><select id="floor-filter"></select></div><div class="select-wrap"><label class="field-label" for="status-filter" data-t="status">Gjendja e pagesës</label><select id="status-filter"></select></div></div>
 <div id="resident-count" class="filter-count" aria-live="polite"></div>
-<div class="table-wrap"><table class="table"><thead><tr><th data-t="number">Nr.</th><th data-t="resident">Banesa / Banori</th><th data-t="floor">Kati</th><th data-t="status">Gjendja e pagesës</th><th class="num" data-t="target">Detyrimi</th><th class="num" data-t="paid">Paguar</th><th class="num" data-t="remaining">Mbetur</th><th id="resident-actions-head" data-t="actions" hidden>Veprime</th></tr></thead><tbody id="resident-rows"></tbody></table></div><div class="pager"><span id="page-label"></span><div class="page-buttons"><button id="prev-page" type="button" data-t="prev">Mbrapa</button><span id="page-current"></span><button id="next-page" type="button" data-t="next">Tjetër</button></div></div>
+<div class="table-wrap"><table class="table"><thead><tr><th data-t="number">Nr.</th><th data-t="resident">Banesa / Banori</th><th data-t="floor">Kati</th><th data-t="status">Gjendja e pagesës</th><th class="num" data-t="target">Detyrimi</th><th class="num" data-t="paid">Paguar</th><th class="num" data-t="remaining">Mbetur</th><th id="resident-actions-head" data-t="actions" hidden>Veprime</th></tr></thead><tbody id="resident-rows"></tbody></table></div>
 </section>
 <section class="card section" id="expenses"><div class="section-head"><div><div class="section-title"><div class="iconbox" data-icon="receipt"></div><h2 data-t="expensesTitle">Ku janë shpenzuar paratë?</h2></div><p data-t="expensesDesc">Zgjidhni një kategori për të parë shpenzimet përkatëse. Shumat janë në euro, sipas regjistrimeve.</p></div><button class="primary" id="add-expense" type="button" hidden><span data-icon="plus"></span><span data-t="addExpense">Shto shpenzim</span></button></div>
 <div class="cat-grid" id="category-cards"></div><div class="table-wrap"><table class="table"><thead><tr><th data-t="category">Kategoria</th><th data-t="description">Përshkrimi / Data</th><th data-t="amount" class="num">Shuma</th><th id="expense-actions-head" data-t="actions" hidden>Veprime</th></tr></thead><tbody id="expense-rows"></tbody></table></div><div class="total-row"><span id="expense-total-label" data-t="shownTotal">Totali i shpenzimeve të shfaqura</span><strong id="expense-total">—</strong></div></section>
-<section class="card section" id="notes"><div class="section-head"><div><div class="section-title"><div class="iconbox" data-icon="info"></div><h2 data-t="notesTitle">Borxhet dhe shënimet e vitit 2026</h2></div><p data-t="notesDesc">Shënime për banorët që kanë paguar shpenzime të përbashkëta nga paratë e tyre.</p></div><button class="secondary" type="button" id="edit-notes" hidden><span data-icon="edit"></span><span data-t="edit">Ndrysho</span></button></div><div class="note-grid"><article class="note"><h3 data-t="noteVenharTitle">Venhar Misimi · Kati 5</h3><p id="note-venhar"></p></article><article class="note"><h3 data-t="noteZiberTitle">Ziber Emini · Kati 8</h3><p id="note-ziber"></p></article></div></section>
+<section class="card section" id="notes"><div class="section-head"><div><div class="section-title"><div class="iconbox" data-icon="info"></div><h2 id="notes-heading">Borxhet dhe shënimet · 2026</h2></div><p data-t="notesIntro">Shënime dhe njoftime për banorët e ndërtesës.</p></div><div class="notes-actions"><button class="secondary" type="button" id="edit-notes" hidden><span data-icon="edit"></span><span data-t="editOriginalNotes">Ndrysho shënimet ekzistuese</span></button><button class="primary" type="button" id="add-note" hidden><span data-icon="plus"></span><span data-t="addNote">Shto shënim</span></button></div></div><div class="note-grid" id="original-notes"><article class="note"><h3 data-t="noteVenharTitle">Venhar Misimi · Kati 5</h3><p id="note-venhar"></p></article><article class="note"><h3 data-t="noteZiberTitle">Ziber Emini · Kati 8</h3><p id="note-ziber"></p></article></div><div class="note-grid new-note-grid" id="new-notes"></div><p class="empty-notes" id="no-notes" hidden data-t="noNotes">Nuk ka ende shënime për këtë vit.</p></section>
 </main>
 <footer><div class="wrap footer-inner"><div><strong data-t="brand">Ndërtesa te Vardari</strong><span data-t="brandSub">Bashkësia e pronarëve</span></div><div data-t="footer">Informacion për financat e përbashkëta të ndërtesës.</div></div></footer>
 <dialog id="pin-dialog"><form class="modal-inner" id="pin-form"><div class="modal-title"><h2 data-t="adminLogin">Hyrja e administratorit</h2><button type="button" class="close-btn" data-close="pin-dialog" data-icon="x" aria-label="Close"></button></div><p data-t="pinHint">Shkruani PIN-in e administratorit për të hapur mjetet e redaktimit.</p><div><label class="field-label" for="pin" data-t="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" required></div><p class="input-error" id="pin-error" hidden data-t="wrongPin">PIN i pasaktë.</p><div class="modal-actions"><button type="button" class="secondary" data-close="pin-dialog" data-t="cancel">Anulo</button><button class="primary" type="submit" data-t="login">Hyr</button></div></form></dialog>
 <dialog id="resident-dialog"><form class="modal-inner" id="resident-form"><div class="modal-title"><h2 data-t="editPayment">Ndrysho pagesën</h2><button type="button" class="close-btn" data-close="resident-dialog" data-icon="x" aria-label="Close"></button></div><p id="edit-resident-context"></p><div class="modal-fields"><div><label class="field-label" for="resident-name" data-t="resident">Banesa / Banori</label><input id="resident-name" required maxlength="200"></div><div class="two-fields"><div><label class="field-label" for="resident-target" data-t="targetEuro">Detyrimi (€)</label><input id="resident-target" type="number" min="0" step=".01" required></div><div><label class="field-label" for="resident-paid" data-t="paidEuro">Paguar (€)</label><input id="resident-paid" type="number" min="0" step=".01" required></div></div><div class="two-fields"><button type="button" class="small-btn" id="set-full" data-t="markFull">Paguar plotësisht</button><button type="button" class="small-btn" id="set-zero" data-t="markZero">Vendos 0 €</button></div></div><p class="input-error" id="resident-error" hidden></p><div class="modal-actions"><button type="button" class="secondary" data-close="resident-dialog" data-t="cancel">Anulo</button><button class="primary" type="submit" data-t="save">Ruaj</button></div></form></dialog>
 <dialog id="expense-dialog"><form class="modal-inner" id="expense-form"><div class="modal-title"><h2 id="expense-dialog-title" data-t="addExpense">Shto shpenzim</h2><button type="button" class="close-btn" data-close="expense-dialog" data-icon="x" aria-label="Close"></button></div><p id="expense-context"></p><div class="modal-fields"><div><label class="field-label" for="expense-cat" data-t="category">Kategoria</label><select id="expense-cat"></select></div><div><label class="field-label" for="expense-amount" data-t="amountEuro">Shuma (€)</label><input id="expense-amount" type="number" min=".01" step=".01" required></div><div><label class="field-label" for="expense-source" data-t="descriptionSource">Përshkrimi i regjistruar / data</label><textarea id="expense-source" required rows="2" maxlength="1000"></textarea></div><div class="lang-fields"><p data-t="translationHint">Përkthimet janë opsionale. Nëse mungojnë, shfaqet përshkrimi i regjistruar.</p><div><label class="field-label" for="expense-sq">Shqip</label><textarea id="expense-sq" rows="2" maxlength="1000"></textarea></div><div><label class="field-label" for="expense-mk">Македонски</label><textarea id="expense-mk" rows="2" maxlength="1000"></textarea></div><div><label class="field-label" for="expense-tr">Türkçe</label><textarea id="expense-tr" rows="2" maxlength="1000"></textarea></div></div></div><p class="input-error" id="expense-error" hidden></p><div class="modal-actions"><button type="button" class="secondary" data-close="expense-dialog" data-t="cancel">Anulo</button><button class="primary" type="submit" data-t="save">Ruaj</button></div></form></dialog>
 <dialog id="notes-dialog"><form class="modal-inner" id="notes-form"><div class="modal-title"><h2 data-t="editNotes">Ndrysho shënimet</h2><button type="button" class="close-btn" data-close="notes-dialog" data-icon="x" aria-label="Close"></button></div><p data-t="notesHint">Plotësoni përkthimet nëse dëshironi. Një fushë bosh përdor shënimin ekzistues ose tekstin fillestar.</p><div id="notes-fields" class="modal-fields"></div><p class="input-error" id="notes-error" hidden></p><div class="modal-actions"><button type="button" class="secondary" data-close="notes-dialog" data-t="cancel">Anulo</button><button class="primary" type="submit" data-t="save">Ruaj</button></div></form></dialog>
+<dialog id="new-note-dialog"><form class="modal-inner" id="new-note-form"><div class="modal-title"><h2 id="new-note-heading">Shto shënim</h2><button type="button" class="close-btn" data-close="new-note-dialog" data-icon="x" aria-label="Close"></button></div><p id="new-note-context"></p><div class="modal-fields"><div><label class="field-label" for="new-note-title" data-t="noteTitle">Titulli</label><input id="new-note-title" maxlength="180" required></div><div><label class="field-label" for="new-note-body" data-t="noteBody">Shënimi</label><textarea id="new-note-body" rows="4" maxlength="3000" required></textarea></div><div class="lang-fields"><p data-t="noteTranslations">Përkthimet (opsionale)</p><div><h3>Shqip</h3><label class="field-label" for="new-note-title-sq" data-t="noteTitle">Titulli</label><input id="new-note-title-sq" maxlength="180"><label class="field-label" for="new-note-body-sq" data-t="noteBody">Shënimi</label><textarea id="new-note-body-sq" rows="3" maxlength="3000"></textarea></div><div><h3>Македонски</h3><label class="field-label" for="new-note-title-mk" data-t="noteTitle">Titulli</label><input id="new-note-title-mk" maxlength="180"><label class="field-label" for="new-note-body-mk" data-t="noteBody">Shënimi</label><textarea id="new-note-body-mk" rows="3" maxlength="3000"></textarea></div><div><h3>Türkçe</h3><label class="field-label" for="new-note-title-tr" data-t="noteTitle">Titulli</label><input id="new-note-title-tr" maxlength="180"><label class="field-label" for="new-note-body-tr" data-t="noteBody">Shënimi</label><textarea id="new-note-body-tr" rows="3" maxlength="3000"></textarea></div></div></div><p class="input-error" id="new-note-error" hidden></p><div class="modal-actions"><button type="button" class="secondary" data-close="new-note-dialog" data-t="cancel">Anulo</button><button class="primary" type="submit" data-t="save">Ruaj</button></div></form></dialog>
+<dialog id="delete-note-dialog"><form class="modal-inner" id="delete-note-form"><div class="modal-title"><h2 data-t="deleteNote">Fshije shënimin?</h2><button type="button" class="close-btn" data-close="delete-note-dialog" data-icon="x" aria-label="Close"></button></div><p id="delete-note-description"></p><p data-t="deleteNoteHint">Shënimi do të hiqet nga viti i zgjedhur.</p><p class="input-error" id="delete-note-error" hidden></p><div class="modal-actions"><button type="button" class="secondary" data-close="delete-note-dialog" data-t="cancel">Anulo</button><button class="danger" type="submit" data-t="delete">Fshij</button></div></form></dialog>
 <dialog id="delete-dialog"><form class="modal-inner" id="delete-form"><div class="modal-title"><h2 data-t="deleteExpense">Fshije shpenzimin?</h2><button type="button" class="close-btn" data-close="delete-dialog" data-icon="x" aria-label="Close"></button></div><p id="delete-description"></p><p data-t="deleteHint">Ky veprim heq regjistrimin nga viti i zgjedhur.</p><p class="input-error" id="delete-error" hidden></p><div class="modal-actions"><button type="button" class="secondary" data-close="delete-dialog" data-t="cancel">Anulo</button><button class="danger" type="submit" data-t="delete">Fshij</button></div></form></dialog>
 <div id="toast" role="status" class="toast" hidden></div>
 <script>
@@ -73,6 +76,15 @@ mk:{
 tr:{
  brand:"Vardar Apartmanı",brandSub:"Kat malikleri topluluğu",heading:"Apartmanın mali durumu",intro:"Daire ödemelerini, giderleri ve kasa durumunu tek bir yerden takip edin.",year:"Yıl seçin",admin:"Yönetici",adminExit:"Yönetimden çık",readOnly:"Sadece görüntüleme",adminMode:"Düzenleme etkin",connecting:"Veritabanına bağlanılıyor…",live:"Firebase'e bağlı veriler",cached:"Önceki bağlantıdan alınan veriler",offline:"Firebase bağlantısı yok",missing:"Yıl Firebase'de bulunamadı",loadingWarn:"Firebase verileri yüklenene kadar kayıtların ilk kopyası gösteriliyor.",offlineWarn:"Dosyadaki ilk kayıtlar gösteriliyor. Bunlar güncel durumla aynı olmayabilir. Değişiklikler kaydedilmez.",cachedWarn:"Cihazda saklanan veriler gösteriliyor. Sunucu bağlantısı doğrulanmadı.",missingWarn:"Bu yıl için veritabanında belge yok. İlk kayıtlar gösteriliyor; yeni kayıt oluşturulmadı.",balance:"Hesaplanan kasa bakiyesi",balanceHelp:"Seçilen yıl için kaydedilen ödemeler ve giderlere göre.",minusExpenses:"toplanan −",expensesWord:"gider",collected:"Toplanan ödemeler",outstanding:"Kalan borçlar",expenses:"Kayıtlı giderler",paidDetail:"{total} kayıttan {paid} tanesi tamamen ödendi",unpaidDetail:"{n} kaydın kalan borcu var",expenseDetail:"{n} gider kaydı",progress:"Aidatların ne kadarı toplandı?",progressPaid:"Aidatlardan toplanan: {money}",progressTarget:"Toplanması gereken: {money}",fullPaid:"tam ödeme",findPayment:"Ödememi bul",seeExpenses:"Giderleri gör",seeNotes:"Borçlar ve notlar",ratesTitle:"2027 yılı aidatları",ratesDesc:"1. ve 2. katların aidatına asansör ve asansör yedek fonu dahil değildir.",rate1:"1–2. katlar:",rate2:"3–8. katlar:",perYear:"/ yıl",paymentsTitle:"Daire ödemeleri",paymentsDesc:"Ne kadar ödendiğini ve ne kadar borç kaldığını görmek için isim, kayıt numarası veya kata göre arayın.",searchLabel:"Daire veya isim arayın",searchPlaceholder:"Örn. 12 veya isim",floor:"Kat",status:"Ödeme durumu",allFloors:"Tüm katlar",allStatuses:"Tüm ödemeler",full:"Tamamen ödendi",partial:"Kısmen ödendi",none:"Ödenmedi",owing:"Borcu kalanlar",number:"No.",resident:"Daire / Sakin",target:"Aidat",paid:"Ödenen",remaining:"Kalan",actions:"İşlemler",residentCount:"{total} kayıttan {n} tanesi",page:"{n} kayıttan {start}–{end} gösteriliyor",noResults:"Kayıt bulunamadı. Başka bir arama yapın veya filtreleri değiştirin.",prev:"Önceki",next:"Sonraki",expensesTitle:"Paralar nereye harcandı?",expensesDesc:"İlgili giderleri görmek için bir kategori seçin. Tutarlar, kayıtlara göre avro cinsindendir.",addExpense:"Gider ekle",editExpense:"Gideri düzenle",category:"Kategori",description:"Açıklama / Tarih",amount:"Tutar",shownTotal:"Gösterilen giderlerin toplamı",noExpenses:"Bu yıl veya kategori için kayıtlı gider yok.",notesTitle:"2026 yılı borçları ve notları",notesDesc:"Ortak giderleri kendi paralarından karşılayan sakinlerle ilgili notlar.",noteVenharTitle:"Venhar Misimi · 5. kat",noteZiberTitle:"Ziber Emini · 8. kat",noteVenhar:"İki EVN faturası ödedi: 3 844 denar (27.01–23.02) ve 3 828 denar (28.05–24.06).\nToplam: 7 672 denar. Yıllık aidat: 120 € (7 350 denar).\nFark: 322 denar, yaklaşık 5 €, nota göre sakine iade edilecek tutar.",noteZiber:"Giriş kapısı 1 400 € tuttu. Bunun 600 €'su verildi; iade edilmesi gereken 800 € kaldı.\nDört EVN faturası: 195 € borç.\nZiber'e kayıtlı toplam borç: 995 €.",footer:"Apartmanın ortak mali durumu hakkında bilgi.",adminLogin:"Yönetici girişi",pinHint:"Düzenleme araçlarını açmak için yönetici PIN'ini girin.",pin:"PIN",wrongPin:"Hatalı PIN.",login:"Giriş yap",close:"Kapat",cancel:"İptal",save:"Kaydet",saving:"Kaydediliyor…",saved:"Değişiklik Firebase'e kaydedildi.",deleted:"Gider Firebase'den silindi.",saveError:"Kayıt doğrulanmadı. Bağlantıyı kontrol edip tekrar deneyin.",conflict:"Bu kayıt bu sırada değiştirildi. Düzenlemeden önce kapatıp tekrar açın.",editUnavailable:"Yalnızca Firebase bağlantısı doğrulandığında düzenleme yapılabilir.",edit:"Düzenle",editPayment:"Ödemeyi düzenle",targetEuro:"Aidat (€)",paidEuro:"Ödenen (€)",markFull:"Tamamen ödendi",markZero:"0 € yap",amountEuro:"Tutar (€)",descriptionSource:"Kayıtlı açıklama / tarih",translationHint:"Çeviriler isteğe bağlıdır. Yoksa kayıtlı açıklama gösterilir.",editNotes:"Notları düzenle",notesHint:"Ana not olduğu gibi saklanır. Çeviriler isteğe bağlıdır; yoksa ana not veya ilk metin kullanılır.",mainNote:"Ana not",deleteExpense:"Gider silinsin mi?",deleteHint:"Bu işlem kaydı seçilen yıldan kaldırır.",delete:"Sil",invalid:"Lütfen tüm alanları geçerli değerlerle doldurun.",cats:{all:"Tüm giderler",evn:"EVN / Elektrik",cleaner:"Temizlik",supplies:"Temizlik malzemeleri",repairs:"Kapı ve onarım",other:"Diğer"}
 }};
+Object.assign(translations.sq,{
+ notesHeading:"Borxhet dhe shënimet",notesIntro:"Shënime dhe njoftime për banorët e ndërtesës.",editOriginalNotes:"Ndrysho shënimet ekzistuese",addNote:"Shto shënim",editNote:"Ndrysho shënimin",noteTitle:"Titulli",noteBody:"Shënimi",noteTranslations:"Përkthimet (opsionale)",noNotes:"Nuk ka ende shënime për këtë vit.",deleteNote:"Fshije shënimin?",deleteNoteHint:"Shënimi do të hiqet nga viti i zgjedhur.",noteDeleted:"Shënimi u fshi nga Firebase."
+});
+Object.assign(translations.mk,{
+ notesHeading:"Долгови и забелешки",notesIntro:"Забелешки и известувања за станарите на зградата.",editOriginalNotes:"Уреди ги постојните забелешки",addNote:"Додај забелешка",editNote:"Уреди забелешка",noteTitle:"Наслов",noteBody:"Забелешка",noteTranslations:"Преводи (незадолжително)",noNotes:"Сè уште нема забелешки за оваа година.",deleteNote:"Избриши ја забелешката?",deleteNoteHint:"Забелешката ќе биде отстранета од избраната година.",noteDeleted:"Забелешката е избришана од Firebase."
+});
+Object.assign(translations.tr,{
+ notesHeading:"Borçlar ve notlar",notesIntro:"Apartman sakinleri için notlar ve duyurular.",editOriginalNotes:"Mevcut notları düzenle",addNote:"Not ekle",editNote:"Notu düzenle",noteTitle:"Başlık",noteBody:"Not",noteTranslations:"Çeviriler (isteğe bağlı)",noNotes:"Bu yıl için henüz not yok.",deleteNote:"Not silinsin mi?",deleteNoteHint:"Not seçilen yıldan kaldırılacak.",noteDeleted:"Not Firebase'den silindi."
+});
 const expenseTranslations = {
             e1: {
                 sq: "Rregullimi i Çipit dhe ziles - 25.08.2026",
@@ -269,7 +281,7 @@ const langNames={sq:'Shqip',mk:'Македонски',tr:'Türkçe'};
 const langs=Object.keys(langNames);
 const initialData={2026:{residents:clone(defaultResidents2026),expenses:clone(defaultExpenses2026),notes:{venhar:'',ziber:''}},2027:{residents:defaultResidents2026.map(r=>({...r,target:r.floor<=2?100:120,paid:0})),expenses:[],notes:{venhar:'',ziber:''}}};
 let savedLang='sq';try{const preferred=localStorage.getItem('vardari-language');if(langs.includes(preferred))savedLang=preferred}catch{}
-const state={lang:savedLang,year:2026,admin:false,search:'',floor:'all',status:'all',expense:'all',page:1,records:clone(initialData),sync:{2026:'loading',2027:'loading'},editing:null,saving:false};
+const state={lang:savedLang,year:2026,admin:false,search:'',floor:'all',status:'all',expense:'all',records:clone(initialData),sync:{2026:'loading',2027:'loading'},editing:null,saving:false};
 const cats=['all','evn','cleaner','supplies','repairs','other'];
 const defaultCategories=Object.fromEntries(defaultExpenses2026.map(e=>[e.id,e.cat]));
 const t=()=>translations[state.lang];
@@ -321,7 +333,7 @@ function updateTranslations(){
  $('floor-filter').value=state.floor;
  $('status-filter').innerHTML=statuses.map(([k,v])=>'<option value="'+k+'">'+escapeHTML(v)+'</option>').join('');
  $('status-filter').value=state.status;
- $('year-note').hidden=state.year!==2027;$('notes').hidden=state.year!==2026;$('notes-link').hidden=state.year!==2026;
+ $('year-note').hidden=state.year!==2027;$('original-notes').hidden=state.year!==2026;setText('notes-heading',t().notesHeading+' · '+state.year);
 }
 function updateConnection(){
  const status=state.sync[state.year],key={loading:'connecting',live:'live',cached:'cached',offline:'offline',missing:'missing'}[status];
@@ -329,7 +341,7 @@ function updateConnection(){
  $('sync-warning').hidden=status==='live';
  if(status!=='live')setText('sync-warning-text',t()[{loading:'loadingWarn',cached:'cachedWarn',offline:'offlineWarn',missing:'missingWarn'}[status]]);
  const show=adminReady();
- for(const id of ['add-expense','edit-notes','resident-actions-head','expense-actions-head'])$(id).hidden=!show;
+ for(const id of ['add-expense','add-note','resident-actions-head','expense-actions-head'])$(id).hidden=!show;$('edit-notes').hidden=!show||state.year!==2026;
 }
 function renderSummary(){
  const data=state.records[state.year];const a=totals(data),n=data.residents.length;
@@ -346,8 +358,7 @@ function renderResidents(){
   const st=statusOf(r),hay=normalize(r.id+' '+r.name+' '+residentName(r)+' '+t().floor+' '+r.floor);
   return (state.floor==='all'||String(r.floor)===state.floor)&&(!q||hay.includes(q))&&(state.status==='all'||state.status===st||(state.status==='owing'&&st!=='full'));
  });
- const size=10,pages=Math.max(1,Math.ceil(filtered.length/size));state.page=Math.max(1,Math.min(state.page,pages));
- const start=(state.page-1)*size,visible=filtered.slice(start,start+size);const show=adminReady();
+ const visible=filtered;const show=adminReady();
  setText('resident-count',label('residentCount',{n:filtered.length,total:rows.length}));
  $('resident-rows').innerHTML=visible.length?visible.map(r=>{
   const paid=cents(r.paid),target=cents(r.target),due=Math.max(0,target-paid),st=statusOf(r),style={full:'paid',partial:'partial',none:'unpaid'}[st];
@@ -355,7 +366,6 @@ function renderResidents(){
   const badge='<span class="status '+style+'"><span class="tiny-dot"></span>'+escapeHTML(t()[st])+'</span>';
   return '<tr>'+td(id,t().number,'index')+td(name+'<small>'+escapeHTML(t().number)+' '+id+'</small>',t().resident,'name')+td(floor,t().floor,'floor-cell')+td(badge,t().status)+td(escapeHTML(euro(target)),t().target,'num')+td(escapeHTML(euro(paid)),t().paid,'num money-paid')+td(escapeHTML(euro(due)),t().remaining,'num '+(due?'money-due':'money-zero'))+(show?'<td class="row-actions"><button type="button" class="small-btn" data-resident="'+id+'" aria-label="'+escapeHTML(t().edit)+'">'+icon('edit')+'</button></td>':'')+'</tr>'
  }).join(''):'<tr><td colspan="'+(show?8:7)+'" class="empty">'+escapeHTML(t().noResults)+'</td></tr>';
- setText('page-label',filtered.length?label('page',{start:start+1,end:start+visible.length,n:filtered.length}):'');setText('page-current',state.page+' / '+pages);$('prev-page').disabled=state.page===1;$('next-page').disabled=state.page===pages;
 }
 function renderExpenses(){
  const rows=state.records[state.year].expenses,values=Object.fromEntries(cats.map(c=>[c,0]));
@@ -368,7 +378,20 @@ function renderExpenses(){
  }).join(''):'<tr><td colspan="'+(show?4:3)+'" class="empty">'+escapeHTML(t().noExpenses)+'</td></tr>';
  setText('expense-total',euro(filtered.reduce((a,e)=>a+cents(e.amount),0)));
 }
-function render(){updateTranslations();updateConnection();renderSummary();renderResidents();renderExpenses();setText('note-venhar',displayNote('venhar'));setText('note-ziber',displayNote('ziber'))}
+function customNotes(data){return Array.isArray(data.notes?.entries)?data.notes.entries:[]}
+function noteText(note,field,lang=state.lang){
+ const translated=note.translations?.[lang]?.[field];return typeof translated==='string'&&translated.trim()?translated.trim():String(note[field]??'');
+}
+function renderNotes(){
+ if(state.year===2026){setText('note-venhar',displayNote('venhar'));setText('note-ziber',displayNote('ziber'))}
+ const entries=customNotes(state.records[state.year]),show=adminReady();
+ $('new-notes').innerHTML=entries.map(note=>{
+  const title=escapeHTML(noteText(note,'title')),body=escapeHTML(noteText(note,'body')),id=escapeHTML(note.id);
+  return '<article class="note custom-note"><h3>'+title+'</h3><p>'+body+'</p>'+(show?'<div class="note-actions"><button type="button" class="small-btn" data-note-edit="'+id+'" aria-label="'+escapeHTML(t().editNote)+'">'+icon('edit')+escapeHTML(t().edit)+'</button><button type="button" class="small-btn danger" data-note-delete="'+id+'" aria-label="'+escapeHTML(t().deleteNote)+'">'+icon('trash')+escapeHTML(t().delete)+'</button></div>':'')+'</article>';
+ }).join('');
+ $('new-notes').hidden=entries.length===0;$('no-notes').hidden=entries.length>0||state.year===2026;
+}
+function render(){updateTranslations();updateConnection();renderSummary();renderResidents();renderExpenses();renderNotes()}
 let sdk=null,db=null;
 async function connectFirebase(){
  try{
@@ -410,7 +433,7 @@ async function saveAction(dialog,errorPrefix,transform,successKey='saved'){
  state.saving=true;const submit=$(dialog).querySelector('[type=submit]');submit.disabled=true;submit.textContent=t().saving;formError(errorPrefix);
  try{await writePatch(year,transform);state.saving=false;closeDialog(dialog);notify(t()[successKey]);}
  catch(err){console.error('Save:',err);formError(errorPrefix,err.message==='conflict'?t().conflict:t().saveError)}
- finally{state.saving=false;submit.disabled=false;submit.textContent=t()[successKey==='deleted'?'delete':'save'];render()}
+ finally{state.saving=false;submit.disabled=false;submit.textContent=t()[successKey==='deleted'||successKey==='noteDeleted'?'delete':'save'];render()}
 }
 function editResident(id){
  if(!canEdit())return;const r=state.records[state.year].residents.find(x=>String(x.id)===id);if(!r)return;
@@ -424,28 +447,44 @@ function editExpense(id){
  langs.forEach(l=>$('expense-'+l).value=e?(e.descTranslations?.[l]??''):'');formError('expense');showDialog('expense-dialog')
 }
 function editNotes(){
- if(!canEdit())return;const notes=state.records[state.year].notes||{};state.editing={year:state.year,kind:'notes',old:clone(notes)};
+ if(!canEdit()||state.year!==2026)return;const notes=state.records[state.year].notes||{};state.editing={year:state.year,kind:'notes',old:clone(notes)};
  $('notes-fields').innerHTML=['venhar','ziber'].map(key=>'<div><h3>'+escapeHTML(t()[key==='venhar'?'noteVenharTitle':'noteZiberTitle'])+'</h3><label class="field-label" for="note-'+key+'-main">'+escapeHTML(t().mainNote)+'</label><textarea id="note-'+key+'-main" rows="3" maxlength="2000"></textarea><div class="lang-fields">'+langs.map(l=>'<div><label class="field-label" for="note-'+key+'-'+l+'">'+langNames[l]+'</label><textarea id="note-'+key+'-'+l+'" rows="2" maxlength="2000"></textarea></div>').join('')+'</div></div>').join('');
  for(const key of ['venhar','ziber']){$('note-'+key+'-main').value=notes[key]||'';langs.forEach(l=>$('note-'+key+'-'+l).value=notes.translations?.[key]?.[l]||'')}
  formError('notes');showDialog('notes-dialog')
+}
+function openCustomNote(id=null){
+ if(!canEdit())return;
+ const note=id==null?null:customNotes(state.records[state.year]).find(n=>String(n.id)===id);if(id!=null&&!note)return;
+ state.editing={year:state.year,kind:'custom-note',id,old:note?clone(note):null};
+ setText('new-note-heading',note?t().editNote:t().addNote);setText('new-note-context',t().year+': '+state.year);
+ $('new-note-title').value=note?.title||'';$('new-note-body').value=note?.body||'';
+ for(const l of langs){$('new-note-title-'+l).value=note?.translations?.[l]?.title||'';$('new-note-body-'+l).value=note?.translations?.[l]?.body||''}
+ formError('new-note');showDialog('new-note-dialog');
+}
+function openDeleteNote(id){
+ if(!canEdit())return;
+ const note=customNotes(state.records[state.year]).find(n=>String(n.id)===id);if(!note)return;
+ state.editing={year:state.year,kind:'delete-note',id,old:clone(note)};
+ setText('delete-note-description',noteText(note,'title')+' ('+state.year+')');formError('delete-note');showDialog('delete-note-dialog');
 }
 function openDelete(id){if(!canEdit())return;const e=state.records[state.year].expenses.find(x=>String(x.id)===id);if(!e)return;state.editing={year:state.year,kind:'delete',id,old:clone(e)};setText('delete-description',displayExpense(e)+' — '+euro(cents(e.amount))+' ('+state.year+')');formError('delete');showDialog('delete-dialog')}
 document.addEventListener('click',ev=>{
  const el=ev.target.closest('button');if(!el)return;
  if(el.dataset.lang&&langs.includes(el.dataset.lang)){state.lang=el.dataset.lang;try{localStorage.setItem('vardari-language',state.lang)}catch{}render()}
- if(el.dataset.year){state.year=Number(el.dataset.year);state.expense='all';state.floor='all';state.status='all';state.search='';state.page=1;$('search').value='';render()}
+ if(el.dataset.year){state.year=Number(el.dataset.year);state.expense='all';state.floor='all';state.status='all';state.search='';$('search').value='';render()}
  if(el.dataset.category){state.expense=el.dataset.category;renderExpenses()}
  if(el.dataset.resident!=null)editResident(el.dataset.resident);
  if(el.dataset.expense!=null)editExpense(el.dataset.expense);
  if(el.dataset.delete!=null)openDelete(el.dataset.delete);
+ if(el.dataset.noteEdit!=null)openCustomNote(el.dataset.noteEdit);
+ if(el.dataset.noteDelete!=null)openDeleteNote(el.dataset.noteDelete);
  if(el.dataset.close)closeDialog(el.dataset.close);
 });
-$('search').addEventListener('input',e=>{state.search=e.target.value;state.page=1;renderResidents()});
-$('floor-filter').addEventListener('change',e=>{state.floor=e.target.value;state.page=1;renderResidents()});$('status-filter').addEventListener('change',e=>{state.status=e.target.value;state.page=1;renderResidents()});
-$('prev-page').addEventListener('click',()=>{state.page--;renderResidents()});$('next-page').addEventListener('click',()=>{state.page++;renderResidents()});
+$('search').addEventListener('input',e=>{state.search=e.target.value;renderResidents()});
+$('floor-filter').addEventListener('change',e=>{state.floor=e.target.value;renderResidents()});$('status-filter').addEventListener('change',e=>{state.status=e.target.value;renderResidents()});
 $('admin-btn').addEventListener('click',()=>{if(state.admin){state.admin=false;render()}else{if(state.sync[state.year]!=='live'){notify(t().editUnavailable,true);return}$('pin').value='';$('pin-error').hidden=true;showDialog('pin-dialog')}});
 $('pin-form').addEventListener('submit',e=>{e.preventDefault();if($('pin').value.trim()===ADMIN_PIN&&state.sync[state.year]==='live'){state.admin=true;closeDialog('pin-dialog');render()}else{$('pin-error').hidden=false}});
-$('add-expense').addEventListener('click',()=>editExpense(null));$('edit-notes').addEventListener('click',editNotes);
+$('add-expense').addEventListener('click',()=>editExpense(null));$('edit-notes').addEventListener('click',editNotes);$('add-note').addEventListener('click',()=>openCustomNote());
 $('set-full').addEventListener('click',()=>$('resident-paid').value=$('resident-target').value);$('set-zero').addEventListener('click',()=>$('resident-paid').value='0');
 $('resident-form').addEventListener('submit',ev=>{
  ev.preventDefault();const ed=state.editing;if(!ed||ed.kind!=='resident')return;
@@ -468,6 +507,27 @@ $('notes-form').addEventListener('submit',ev=>{
  const notes=clone(ed.old),translationsByKey={...(notes.translations||{})};
  for(const key of ['venhar','ziber']){notes[key]=$('note-'+key+'-main').value.trim();translationsByKey[key]=Object.fromEntries(langs.map(l=>[l,$('note-'+key+'-'+l).value.trim()]).filter(([,v])=>v));}
  notes.translations=translationsByKey;saveAction('notes-dialog','notes',data=>{if(!equal(data.notes||{},ed.old))throw new Error('conflict');return{notes}});
+});
+$('new-note-form').addEventListener('submit',ev=>{
+ ev.preventDefault();const ed=state.editing;if(!ed||ed.kind!=='custom-note')return;
+ const title=$('new-note-title').value.trim(),body=$('new-note-body').value.trim();
+ if(!title||!body){formError('new-note',t().invalid);return}
+ const noteTranslations={};
+ for(const l of langs){const translatedTitle=$('new-note-title-'+l).value.trim(),translatedBody=$('new-note-body-'+l).value.trim();if(translatedTitle||translatedBody)noteTranslations[l]={title:translatedTitle,body:translatedBody}}
+ const newId='n'+Date.now()+'_'+Math.random().toString(36).slice(2,9),entry={title,body,translations:noteTranslations};
+ saveAction('new-note-dialog','new-note',data=>{
+  const notes={...(data.notes||{})},entries=customNotes(data).slice();
+  if(ed.id!=null){const ix=entries.findIndex(x=>String(x.id)===ed.id);if(ix<0||!equal(entries[ix],ed.old))throw new Error('conflict');entries[ix]={...entries[ix],...entry}}
+  else{entries.push({id:newId,...entry})}
+  notes.entries=entries;return{notes};
+ });
+});
+$('delete-note-form').addEventListener('submit',ev=>{
+ ev.preventDefault();const ed=state.editing;if(!ed||ed.kind!=='delete-note')return;
+ saveAction('delete-note-dialog','delete-note',data=>{
+  const entries=customNotes(data),match=entries.find(x=>String(x.id)===ed.id);if(!match||!equal(match,ed.old))throw new Error('conflict');
+  return{notes:{...(data.notes||{}),entries:entries.filter(x=>String(x.id)!==ed.id)}};
+ },'noteDeleted');
 });
 $('delete-form').addEventListener('submit',ev=>{
  ev.preventDefault();const ed=state.editing;if(!ed||ed.kind!=='delete')return;
