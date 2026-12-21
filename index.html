@@ -219,7 +219,6 @@
     <footer class="bg-white border-t border-slate-200 py-5 mt-8">
         <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
             <div class="font-semibold text-slate-700">Bashkësia e Pronarëve | Заедница на сопственици | Kat Malikleri Kurulu</div>
-            <div>PIN-i i Adminit (default): <span class="font-mono font-bold text-slate-700">1234</span></div>
         </div>
     </footer>
 
@@ -230,7 +229,7 @@
                 <h3 id="ui-pin-title" class="text-lg font-bold text-slate-800">Hyrja e Adminit</h3>
                 <button onclick="closePinModal()" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
-            <p id="ui-pin-desc" class="text-sm text-slate-600">Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale (default: 1234):</p>
+            <p id="ui-pin-desc" class="text-sm text-slate-600">Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale:</p>
             <input id="pin-input" type="password" inputmode="numeric" placeholder="••••" class="w-full text-center text-2xl tracking-widest py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
             <p id="pin-error" class="hidden text-xs font-semibold text-rose-600 text-center">PIN i gabuar!</p>
             <button onclick="verifyPin()" id="ui-pin-submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-sm hover:bg-slate-800 transition-all">Konfirmo</button>
@@ -344,7 +343,7 @@
                 statusPaid: "Paguar", statusPartial: "Pjesërisht", statusUnpaid: "Pa paguar", expensesTitle: "Harxhimet e Ndërtesës",
                 addExpense: "Shto Harxhim", thDesc: "Përshkrimi / Data", thAmount: "Shuma", expensesTotalLabel: "Totali i Harxhimeve:",
                 emptyExpenses2027: "Nuk ka ende harxhime për vitin 2027.", pinTitle: "Hyrja e Adminit",
-                pinDesc: "Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale (default: 1234):", pinError: "PIN i gabuar!",
+                pinDesc: "Shkruani PIN-in për të aktivizuar ndryshimet në kohë reale:", pinError: "PIN i gabuar!",
                 confirm: "Konfirmo", editResTitle: "Ndrysho Pagesën", labelResName: "Emri i Banorit / Banesa", labelResTarget: "Detyrimi (€)",
                 labelResPaid: "Paguar (€)", expModalTitle: "Shto / Ndrysho Harxhim", labelExpDesc: "Përshkrimi / Data", labelExpAmount: "Shuma (€)",
                 cancel: "Anulo", save: "Ruaj", savedToast: "U ruajt në kohë reale!", deletedToast: "U fshi me sukses!"
@@ -365,7 +364,7 @@
                 statusPaid: "Платено", statusPartial: "Делумно", statusUnpaid: "Неплатено", expensesTitle: "Трошоци на зградата",
                 addExpense: "Додај трошок", thDesc: "Опис / Датум", thAmount: "Износ", expensesTotalLabel: "Вкупни трошоци:",
                 emptyExpenses2027: "Сè уште нема трошоци за 2027 година.", pinTitle: "Админ најава",
-                pinDesc: "Внесете ПИН за уредување во живо (default: 1234):", pinError: "Погрешен ПИН!",
+                pinDesc: "Внесете ПИН за уредување во живо:", pinError: "Погрешен ПИН!",
                 confirm: "Потврди", editResTitle: "Уреди уплата", labelResName: "Име на станар / Стан", labelResTarget: "Обврска (€)",
                 labelResPaid: "Платено (€)", expModalTitle: "Додај / Уреди трошок", labelExpDesc: "Опис / Датум", labelExpAmount: "Износ (€)",
                 cancel: "Откажи", save: "Зачувај", savedToast: "Зачувано во живо!", deletedToast: "Успешно избришано!"
@@ -386,7 +385,7 @@
                 statusPaid: "Ödendi", statusPartial: "Kısmi", statusUnpaid: "Ödenmedi", expensesTitle: "Apartman Giderleri",
                 addExpense: "Gider Ekle", thDesc: "Açıklama / Tarih", thAmount: "Tutar", expensesTotalLabel: "Toplam Gider:",
                 emptyExpenses2027: "2027 yılı için henüz gider girilmedi.", pinTitle: "Yönetici Girişi",
-                pinDesc: "Gerçek zamanlı düzenleme için PIN girin (varsayılan: 1234):", pinError: "Hatalı PIN!",
+                pinDesc: "Gerçek zamanlı düzenleme için PIN girin:", pinError: "Hatalı PIN!",
                 confirm: "Onayla", editResTitle: "Ödeme Düzenle", labelResName: "Sakin Adı / Daire", labelResTarget: "Aidat (€)",
                 labelResPaid: "Ödenen (€)", expModalTitle: "Gider Ekle / Düzenle", labelExpDesc: "Açıklama / Tarih", labelExpAmount: "Tutar (€)",
                 cancel: "İptal", save: "Kaydet", savedToast: "Gerçek zamanlı kaydedildi!", deletedToast: "Başarıyla silindi!"
