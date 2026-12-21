@@ -166,6 +166,11 @@
         <!-- 2027 Info Banner (Only visible on 2027 tab) -->
         <div id="banner-2027" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4 flex items-start gap-3">
             <i data-lucide="info" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+            <div>
+                <h4 id="ui-2027-title" class="text-sm font-bold text-indigo-900">Plani për vitin 2027:</h4>
+                <p id="ui-2027-desc" class="text-xs sm:text-sm text-indigo-800 mt-0.5">Kati i 1-rë dhe i 2-të paguajnë 100€/vit (pa ashensor dhe fond rezervë ashensori), ndërsa katet 3–8 paguajnë 120€/vit.</p>
+            </div>
+        </div>
         <!-- Important Verified Notes (Editable by Admin) -->
         <section id="notes-section" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -739,12 +744,12 @@
         }
 
         async function persistCurrentYear() {
-            if (!db) return;
+            if (!db || !currentUser) return;
             try {
-                const docRef = doc(db, 'banesa_data', `year_${appState.year}`);
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'banesa_years', String(appState.year));
                 await setDoc(docRef, appState.data[appState.year]);
             } catch (err) {
-                console.error("Error saving to Firestore:", err);
+                console.error("Error saving:", err);
             }
         }
 
